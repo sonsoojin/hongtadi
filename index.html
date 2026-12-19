@@ -9634,7 +9634,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261219-194337';
+var AUTOSAVE_BUILD = '20261219-194735';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
@@ -9780,11 +9780,11 @@ function hideBootLoader(){
   setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); }, 320);
 }
 function boot(){
-  hideBootLoader();
   layout();
   restart(true);
   state.running = false;
   if(loadAutoState()){
+    hideBootLoader();
     pauseScreen();
     btnPause.textContent = '▶';
     syncUI(true);
@@ -9793,7 +9793,10 @@ function boot(){
   }
   syncUI(true);
   syncBestUI();      /* v1.2.8 : 시작 화면 최고 기록 표시 */
-  refreshRankBoards();   /* v1.2.9 : 시작 화면 TOP 5 랭킹 표시 */
+  var loaderDone = false;
+  var finishLoader = function(){ if(!loaderDone){ loaderDone = true; hideBootLoader(); } };
+  setTimeout(finishLoader, 2500);
+  fetchTopRanks(function(rows){ renderRankBoards(rows); finishLoader(); });
 }
 
 document.getElementById('btnStart').addEventListener('click', function(){
