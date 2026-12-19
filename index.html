@@ -1463,6 +1463,12 @@ body{
 </style>
 </head>
 <body>
+<div id="bootLoader" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 38%,#142342,#070c18 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#eaf2ff;font-family:Pretendard,-apple-system,sans-serif;transition:opacity .28s ease;">
+  <div style="width:44px;height:44px;border-radius:50%;border:3px solid rgba(56,232,255,.18);border-top-color:#38e8ff;animation:blSpin .85s linear infinite;"></div>
+  <div style="font-size:20px;font-weight:900;letter-spacing:-.02em;color:#fff;">홍타디 <span style="color:#ffd86b;font-size:13px;font-weight:700;">ver1.3.3</span></div>
+  <div style="font-size:12.5px;color:#9cb4d8;">전장 불러오는 중...</div>
+  <style>@keyframes blSpin{to{transform:rotate(360deg)}}</style>
+</div>
 <div class="app">
   <header class="topbar">
     <div class="brand">🏰<span>홍타디</span><em class="ver">ver1.3.3</em></div>
@@ -9628,7 +9634,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261219-193251';
+var AUTOSAVE_BUILD = '20261219-194337';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
@@ -9766,7 +9772,15 @@ function loadAutoState(){
   }catch(e){ return false; }
 }
 
+function hideBootLoader(){
+  var el = document.getElementById('bootLoader');
+  if(!el) return;
+  el.style.opacity = '0';
+  el.style.pointerEvents = 'none';
+  setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); }, 320);
+}
 function boot(){
+  hideBootLoader();
   layout();
   restart(true);
   state.running = false;
