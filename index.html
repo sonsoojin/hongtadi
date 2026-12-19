@@ -1753,6 +1753,39 @@ body{
 /* ---- v1.2.9 : 🏆 TOP 5 랭킹 외부 DB 설정 (Supabase REST) ----
    url / key 를 채우면 실시간 공유 랭킹 · 비워 두면 localStorage['hongtadi.localRanks.v1'] 로컬 랭킹.
    테이블 생성 SQL 4줄은 HTML 주석 참고. */
+/* ================= SILENT VISIT TRACKER (GitHub / ship.place only) ================= */
+setTimeout(function logSilentVisit(){
+  try{
+    var host = (location && location.hostname) || '';
+    if(!host || (host.indexOf('github.io') === -1 && host.indexOf('ship.place') === -1)) return;
+    var vidKey = 'hongtadi.vid.v1';
+    var vid = localStorage.getItem(vidKey);
+    if(!vid){
+      vid = 'v-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      try{ localStorage.setItem(vidKey, vid); }catch(_){}
+    }
+    var ua = (navigator && navigator.userAgent) || '';
+    var device = /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : (/Android/i.test(ua) ? 'Android' : 'PC');
+    var src = /KAKAOTALK/i.test(ua) ? 'KakaoTalk' : ((document && document.referrer) ? document.referrer.slice(0, 60) : 'Direct');
+    fetch('https://pjduifvlfnkrgljlxplr.supabase.co/rest/v1/hongtadi_visits', {
+      method: 'POST',
+      headers: {
+        'apikey': 'sb_publishable_W6W2ushMQ4rUq1KpGrfdtA_9CJ_SfQC',
+        'Authorization': 'Bearer sb_publishable_W6W2ushMQ4rUq1KpGrfdtA_9CJ_SfQC',
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        build: typeof AUTOSAVE_BUILD !== 'undefined' ? AUTOSAVE_BUILD : 'unknown',
+        visitor_id: vid,
+        device: device,
+        source: src
+      }),
+      keepalive: true
+    }).catch(function(){});
+  }catch(_){}
+}, 50);
+
 var RANKING_CONFIG = { url: 'https://pjduifvlfnkrgljlxplr.supabase.co', key: 'sb_publishable_W6W2ushMQ4rUq1KpGrfdtA_9CJ_SfQC', table: 'hongtadi_ranks' };
 
 /* ================= utils ================= */
@@ -9595,7 +9628,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261219-192022';
+var AUTOSAVE_BUILD = '20261219-193251';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
