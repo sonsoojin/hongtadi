@@ -98,7 +98,7 @@ body{
 #cv{display:block;width:100%;height:100%;touch-action:none}
 
 .banner{
-  position:absolute;left:0;right:0;top:16%;text-align:center;pointer-events:none;
+  position:absolute;left:0;right:0;top:24%;text-align:center;pointer-events:none;
   padding:0 8px;
   font-family:"Do Hyeon","Jua",sans-serif;font-size:clamp(19px,5.6vw,30px);letter-spacing:.05em;
   color:#fff;text-shadow:0 0 26px rgba(56,232,255,.8),0 4px 20px rgba(0,0,0,.7);
@@ -112,11 +112,11 @@ body{
   100%{opacity:0;transform:scale(1.04) translateY(-8px)}
 }
 .toast{
-  position:absolute;left:50%;top:12px;transform:translate(-50%,-8px);
+  position:absolute;left:50%;top:56px;transform:translate(-50%,-8px);
   max-width:calc(100% - 16px);padding:7px 12px;border-radius:12px;font-size:12px;font-weight:600;
   background:rgba(10,16,28,.94);border:1px solid var(--line-2);color:#dbe8ff;
   box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.2s;
-  white-space:normal;text-align:center;line-height:1.35;word-break:keep-all;z-index:6;
+  white-space:normal;text-align:center;line-height:1.35;word-break:keep-all;z-index:9;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 /* 타워 설명 전용 토스트 : 이름 / 한 줄 특징 / 수치 */
@@ -1106,7 +1106,7 @@ body{
 /* ---------- v1.3.3 : 손수진의 축복 타이머 배너 (화면 상단 · 작고 세련되게) ---------- */
 .blessbanner{
   --bc:#f7c948;
-  position:absolute;left:50%;top:46px;transform:translate(-50%,-8px) scale(.96);
+  position:absolute;right:8px;left:auto;top:6px;bottom:auto;transform:translate(0,-8px) scale(.96);
   display:flex;align-items:center;gap:5px;padding:4px 12px 6px;border-radius:999px;
   background:linear-gradient(180deg,rgba(12,18,34,.92),rgba(6,10,20,.92));
   border:1px solid rgba(255,255,255,.14);
@@ -1114,7 +1114,7 @@ body{
   opacity:0;pointer-events:none;z-index:7;transition:opacity .22s, transform .22s;
   font-family:"Jua","Pretendard","Apple SD Gothic Neo",sans-serif;white-space:nowrap;
 }
-.blessbanner.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.blessbanner.on{opacity:1;transform:translate(0,0) scale(1)}
 .blessbanner .bb-ic{font-size:11px;line-height:1;color:var(--bc);text-shadow:0 0 8px var(--bc)}
 .blessbanner .bb-nm{font-size:11px;font-weight:800;letter-spacing:.01em;color:#f4f8ff}
 .blessbanner .bb-tm{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--bc);min-width:36px;text-align:right}
@@ -2047,7 +2047,7 @@ var SOOJIN = {
   baseCost: 260,            /* 구매 불가(뽑기 전용) · 업그레이드 비용 산정용 기준가 (260×UP_COST_MUL) */
   range: 999,               /* 사거리 — 전영역 */
   attackSpeed: 4.5,         /* 공속 4.5회/초 → 공격 간격 rate = 1 / attackSpeed (약 0.2222초) */
-  dmg: 0,                   /* 공격력 (Lv.1) — 일단 0 세팅 */
+  dmg: 1000,                /* 공격력 (Lv.1) — '신의 자비' 축복 중에만 발동 */
   chain: 5,                 /* 5연쇄 우주 광선 */
   chainFalloff: 0.86,       /* 연쇄마다 피해 86% (황금왕 광선과 동일) */
   hpPct: 0.02,              /* 적 현재 체력 2% 비례 추가 피해 (보스전 특화) */
@@ -2075,23 +2075,37 @@ var SOOJIN_SKILL = {
   riseDur: 2.6,             /* 다시 일어나라 컷인 길이(초) */
   riseClimax: 1.10,         /* 클라이맥스 — 잔여 몬스터·스폰 큐 소멸 */
   riseLives: 10,            /* 다시 일어나라 — 부활 목숨 10 */
-  blessEvery: 120,          /* 축복 — 게임 시간 120초마다 1회 */
-  blessDur: 15,             /* 축복 지속 15초 */
+  blessMin: 90,             /* 축복/장난 최소 쿨타임 90초 (1분 30초) */
+  blessMax: 240,            /* 축복/장난 최대 쿨타임 240초 (4분) */
+  blessDur: 20,             /* 축복 지속 20초 */
+  prankDurMin: 12,          /* 장난 최소 지속 12초 */
+  prankDurMax: 20,          /* 장난 최대 지속 20초 */
   blessDmgMul: 2.0,         /* 분노의 축복 — 모든 타워 공격력 ×2.0 */
   blessRateMul: 0.5,        /* 신속의 축복 — rate ×0.5 (공속 ×2.0) */
   blessRangeMul: 1.5,       /* 천리안의 축복 — 사거리 ×1.5 */
   blessCritMul: 1.7,        /* 필중의 축복 — 범용 치명타 배율 (기존 splashDamage 기본값 1.7 · 스나이퍼는 자체 critMult 2.3) */
   bubbleMax: 6,             /* 말풍선 최대 6기 제한 */
-  blessKinds: ['fury','haste','sight','crit'],
+  blessKinds: ['fury','haste','sight','crit','mercy'],
+  prankKinds: ['prank_gold','prank_shuffle','prank_swap','prank_moonwalk'],
   bless: {
-    fury:  { kind:'fury',  name:'분노의 축복',   color:'#ff6b6b', icon:'⚔', symbol:'⚔',
+    fury:  { kind:'fury',  name:'분노의 축복', banner:'분노 · 공2배',   color:'#ff6b6b', icon:'⚔', symbol:'⚔',
              line:'분노의 축복 — 모든 타워, 분노로 타올라라!' },
-    haste: { kind:'haste', name:'신속의 축복',   color:'#38e8ff', icon:'⚡', symbol:'⚡',
+    haste: { kind:'haste', name:'신속의 축복', banner:'신속 · 공속2배',   color:'#38e8ff', icon:'⚡', symbol:'⚡',
              line:'신속의 축복 — 빛보다 빠르게 쏘아라!' },
-    sight: { kind:'sight', name:'천리안의 축복', color:'#34e0a1', icon:'◉', symbol:'◉',
+    sight: { kind:'sight', name:'천리안의 축복', banner:'천리안 · 사거리1.5배', color:'#34e0a1', icon:'◉', symbol:'◉',
              line:'천리안의 축복 — 어디에 있든 내 눈에 보인다!' },
-    crit:  { kind:'crit',  name:'필중의 축복',   color:'#f7c948', icon:'✦', symbol:'✦',
-             line:'필중의 축복 — 모든 일격이 치명타로 꽂힌다!' }
+    crit:  { kind:'crit',  name:'필중의 축복', banner:'필중 · 치명100%',   color:'#f7c948', icon:'✦', symbol:'✦',
+             line:'필중의 축복 — 모든 일격이 치명타로 꽂힌다!' },
+    mercy: { kind:'mercy', name:'신의 자비', banner:'신의 자비 · 직접공격',     color:'#c084fc', icon:'🌌', symbol:'🌌',
+             line:'신의 자비 — 이번엔 내가 직접 쓸어버리겠노라!' },
+    prank_gold:     { kind:'prank_gold', isPrank:true, name:'신의 장난 · 황금왕 대란', banner:'😈 장난 · 전원 황금왕', color:'#fbbf24', icon:'😈', symbol:'😈',
+                      line:'신의 장난! 20초간 전부 황금왕으로 변해라~!' },
+    prank_shuffle:  { kind:'prank_shuffle', isPrank:true, name:'신의 장난 · 자리 셔플', banner:'😈 장난 · 자리 뒤섞기', color:'#fb7185', icon:'😈', symbol:'😈',
+                      line:'신의 장난! 20초간 자리 좀 바꿔 볼까?!' },
+    prank_swap:     { kind:'prank_swap', isPrank:true, name:'신의 장난 · 랜덤 변신', banner:'😈 장난 · 랜덤 변신', color:'#f472b6', icon:'😈', symbol:'😈',
+                      line:'신의 장난! 20초간 서로 몸이 바뀌었다!' },
+    prank_moonwalk: { kind:'prank_moonwalk', isPrank:true, name:'신의 장난 · 적 문워크', banner:'😈 장난 · 적 역주행', color:'#34d399', icon:'😈', symbol:'😈',
+                      line:'신의 장난! 20초간 적들이 거꾸로 걷는다!' }
   }
 };
 /* 빛이 있으라 · 다시 일어나라 발동 후 다른 아군 타워(최대 6기)의 아부 멘트 */
@@ -2256,7 +2270,7 @@ function gachaFailPct(){ return gachaPctNum(100 - gachaTotalWinPct()); }
 var GACHA_WIN = gachaTotalWinPct() / 100;   /* 타워 소환 합계 확률 (v1.3.1 : 0.625 — soojin 0.5% 추가, 꽝 37.5%) */
 /* 도감·배치 시트 한 줄 확률 안내 (표시 순서는 기존과 동일) */
 var GACHA_ODDS_LABELS = [
-  ['soojin','초월자 ???', 'color:#4dff91;text-shadow:0 0 8px rgba(77,255,145,.75);font-weight:900'],
+  ['soojin','???', 'color:#4dff91;text-shadow:0 0 8px rgba(77,255,145,.75);font-weight:900'],
   ['gold','전설 황금왕', 'color:#ffd452;text-shadow:0 0 6px rgba(255,212,82,.55);font-weight:800'],
   ['thanos','에픽 타노스', 'color:#d59bff;font-weight:700'],
   ['devilclaw','에픽 데빌클로', 'color:#ff8fa3;font-weight:700'],
@@ -3105,7 +3119,7 @@ function tickChatter(dt){
   var pool = hot.length ? hot : free;
   if(!pool.length) return;
   var pick = pool[Math.floor(Math.random()*pool.length)];
-  sayTower(pick, pickLine(pick, CHAT_LINES.concat(LINES[pick.type] || [])));
+  var solo = (pick.type === 'soojin' || pick.type === 'gold' || pick.type === 'thanos' || pick.type === 'goblin' || pick.type === 'electric' || pick.type === 'clone'); sayTower(pick, pickLine(pick, solo ? (LINES[pick.type] || []) : CHAT_LINES.concat(LINES[pick.type] || [])));
 }
 
 /* ---- v1.2.5 : 전투 중 살아있는 보스가 6~9초마다 말풍선이 없을 때 한마디씩 ---- */
@@ -3675,6 +3689,7 @@ function buildTower(spot, type, free){
   return true;
 }
 function upgradeTower(tw){
+  if(state.prankBackup && (state.prankBackup.kind === 'prank_gold' || state.prankBackup.kind === 'prank_swap')){ toast('😈 신의 장난 중에는 업그레이드할 수 없습니다.'); sfx.tap(); return false; }
   if(tw && tw.type === 'soojin'){ toast('초월자는 업그레이드할 수 없습니다.'); sfx.tap(); return false; }
   /* v1.2.8 : 공장장 Lv.8 이후에는 업그레이드 버튼이 🔥 초월 강화로 전환된다 */
   if(canTranscend(tw)) return transcendTower(tw);
@@ -3789,6 +3804,7 @@ function transcendTower(tw){
   return true;
 }
 function sellTower(tw){
+  if(state.prankBackup && (state.prankBackup.kind === 'prank_gold' || state.prankBackup.kind === 'prank_swap')){ toast('😈 신의 장난 중에는 판매할 수 없습니다.'); sfx.tap(); return false; }
   if(tw && tw.type === 'soojin'){
     /* v1.3.3 : 신의 저주 — 2.5초 컷인 → 일반 타워 2~3기 붉은 번개 소멸 + 비명 대사 + 99,999G 뻥(+70G) */
     var ccEl = document.getElementById('curseCut');
@@ -4310,41 +4326,172 @@ function soojinBlessingActive(kind){
   return kind ? (bl.kind === kind) : true;
 }
 function soojinBlessCritOn(){ return soojinBlessingActive('crit'); }
+function soojinNextBlessCool(){
+  return rand(SOOJIN_SKILL.blessMin, SOOJIN_SKILL.blessMax);
+}
+function soojinRestorePrank(){
+  var bk = state.prankBackup;
+  if(!bk) return;
+  state.prankBackup = null;
+  if(bk.kind === 'prank_gold' || bk.kind === 'prank_swap'){
+    for(var i=0;i<bk.list.length;i++){
+      var it = bk.list[i];
+      if(state.towers.indexOf(it.tw) !== -1){
+        it.tw.type = it.type;
+        it.tw.cd = (typeof it.cd === 'number') ? it.cd : 0;
+        if(typeof it.cdTotal === 'number') it.tw.cdTotal = it.cdTotal;
+      }
+    }
+  } else if(bk.kind === 'prank_shuffle'){
+    var spList = state.spots || [];
+    for(var s0=0;s0<spList.length;s0++) spList[s0].tower = null;
+    for(var j=0;j<bk.list.length;j++){
+      var sh = bk.list[j];
+      if(state.towers.indexOf(sh.tw) !== -1){
+        sh.tw.x = sh.x; sh.tw.y = sh.y; sh.tw.spot = sh.spot;
+        if(spList[sh.spot]) spList[sh.spot].tower = sh.tw;
+      }
+    }
+    for(var t2=0;t2<state.towers.length;t2++){
+      var tw2 = state.towers[t2];
+      var placed = false;
+      for(var s1=0;s1<spList.length;s1++) if(spList[s1].tower === tw2){ placed = true; break; }
+      if(!placed && spList.length){
+        if(typeof tw2.spot === 'number' && spList[tw2.spot] && !spList[tw2.spot].tower){
+          spList[tw2.spot].tower = tw2;
+        } else {
+          for(var s2=0;s2<spList.length;s2++){
+            if(!spList[s2].tower){ spList[s2].tower = tw2; tw2.spot = spList[s2].idx; tw2.x = spList[s2].x; tw2.y = spList[s2].y; break; }
+          }
+        }
+      }
+    }
+  }
+  rebuildBuffs();
+  refreshCardSel();
+  if(sel.tower && !sheetEl.hidden){
+    if(state.towers.indexOf(sel.tower) !== -1) openTowerSheet(sel.tower);
+    else closeSheet();
+  }
+}
+function soojinApplyPrank(kind){
+  soojinRestorePrank();
+  if(kind === 'prank_gold'){
+    var list = [];
+    for(var i=0;i<state.towers.length;i++){
+      var t = state.towers[i];
+      if(t.type !== 'soojin'){
+        list.push({ tw:t, type:t.type, cd:t.cd, cdTotal:t.cdTotal });
+        t.type = 'gold';
+        t.cd = 0;
+      }
+    }
+    state.prankBackup = { kind:'prank_gold', list:list };
+    rebuildBuffs(); refreshCardSel();
+  } else if(kind === 'prank_shuffle'){
+    var spList = state.spots || [];
+    var pool = [];
+    for(var i=0;i<state.towers.length;i++) pool.push(state.towers[i]);
+    if(pool.length >= 1 && spList.length >= pool.length){
+      var rec = [];
+      for(var j=0;j<pool.length;j++){
+        var tw = pool[j];
+        rec.push({ tw:tw, x:tw.x, y:tw.y, spot:tw.spot });
+      }
+      var allIdx = [];
+      for(var a=0;a<spList.length;a++){ spList[a].tower = null; allIdx.push(a); }
+      for(var k=allIdx.length-1;k>0;k--){
+        var r = Math.floor(Math.random()*(k+1));
+        var tmp = allIdx[k]; allIdx[k] = allIdx[r]; allIdx[r] = tmp;
+      }
+      for(var m=0;m<rec.length;m++){
+        var sp = spList[allIdx[m]];
+        rec[m].tw.x = sp.x; rec[m].tw.y = sp.y; rec[m].tw.spot = sp.idx;
+        sp.tower = rec[m].tw;
+      }
+      state.prankBackup = { kind:'prank_shuffle', list:rec };
+      rebuildBuffs(); refreshCardSel();
+    }
+  } else if(kind === 'prank_swap'){
+    var poolAll = ['basic','slacker','poison','sniper','shock','bomb','clone','devilclaw','manager','director','goblin','gold','thanos'];
+    var slist = [];
+    for(var i=0;i<state.towers.length;i++){
+      var tw = state.towers[i];
+      if(tw.type !== 'soojin'){
+        var orig = tw.type;
+        var choices = [];
+        for(var c=0;c<poolAll.length;c++) if(poolAll[c] !== orig) choices.push(poolAll[c]);
+        var picked = choices[Math.floor(Math.random() * choices.length)];
+        slist.push({ tw:tw, type:orig, cd:tw.cd, cdTotal:tw.cdTotal });
+        tw.type = picked;
+        if(picked === 'thanos'){ tw.cdTotal = thanosCooldown(tw); tw.cd = 0; } else { tw.cd = 0; }
+      }
+    }
+    state.prankBackup = { kind:'prank_swap', list:slist };
+    rebuildBuffs(); refreshCardSel();
+  }
+}
 function soojinBlessingReset(){
+  soojinRestorePrank();
   state.blessing = null;
   state.soojinBlessTimer = 0;
+  state.soojinBlessTarget = 0;
   syncBlessingUI();        /* lastBlessKey 가 남아 있으면 'on' 클래스까지 정리된다 */
 }
 function soojinBlessingTick(dt){
-  /* 지속 15초 — 남은 시간 감소·만료 */
+  /* 지속 20초 — 남은 시간 감소·만료 */
   var bl = state.blessing;
   if(bl && bl.left > 0){
     bl.left -= dt;
     if(bl.left <= 0){
       var prevDef = SOOJIN_SKILL.bless[bl.kind];
+      soojinRestorePrank();
       state.blessing = null;
-      toast('✨ ' + (prevDef ? prevDef.name : '축복') + ' 종료');
+      toast((prevDef && prevDef.isPrank ? '😈 ' : '✨ ') + (prevDef ? prevDef.name : '축복') + ' 종료');
     }
   }
-  /* 손수진 타워가 필드에 있을 때만 게임 시간 120초 타이머 누적 */
+  /* 손수진 타워가 필드에 있을 때만 타이머 누적 (첫 발동 10초) */
   var tw = soojinFirstTower();
   if(tw){
+    if(!state.soojinBlessTarget) state.soojinBlessTarget = 10;
     state.soojinBlessTimer = (state.soojinBlessTimer || 0) + dt;
     var guard = 0;
-    while(state.soojinBlessTimer >= SOOJIN_SKILL.blessEvery && guard < 4){
-      state.soojinBlessTimer -= SOOJIN_SKILL.blessEvery;
+    while(state.soojinBlessTimer >= state.soojinBlessTarget && guard < 4){
+      state.soojinBlessTimer -= state.soojinBlessTarget;
+      state.soojinBlessTarget = soojinNextBlessCool();
       soojinCastBlessing(tw, soojinBlessForce);
       guard++;
     }
   }
   syncBlessingUI();
 }
+function soojinEligiblePranks(){
+  var nonSoojin = 0, uniq = {};
+  for(var i=0;i<state.towers.length;i++){
+    var t = state.towers[i];
+    if(t.type !== 'soojin'){ nonSoojin++; uniq[t.type] = true; }
+  }
+  var out = ['prank_moonwalk'];
+  if(nonSoojin >= 1){ out.push('prank_gold'); out.push('prank_swap'); }
+  if(state.towers.length >= 1 && state.spots && state.spots.length >= 2) out.push('prank_shuffle');
+  return out;
+}
 function soojinCastBlessing(tw, kind){
-  var kinds = SOOJIN_SKILL.blessKinds;
-  if(!kind || !SOOJIN_SKILL.bless[kind]) kind = kinds[Math.floor(Math.random() * kinds.length)];
+  soojinRestorePrank();
+  if(!kind || !SOOJIN_SKILL.bless[kind]){
+    if(Math.random() < 0.7){
+      var bKinds = SOOJIN_SKILL.blessKinds;
+      kind = bKinds[Math.floor(Math.random() * bKinds.length)];
+    } else {
+      var pKinds = soojinEligiblePranks();
+      kind = pKinds[Math.floor(Math.random() * pKinds.length)];
+    }
+  }
+  if(SOOJIN_SKILL.bless[kind] && SOOJIN_SKILL.bless[kind].isPrank){ soojinApplyPrank(kind); if(sel.tower && !sheetEl.hidden && state.towers.indexOf(sel.tower) !== -1) openTowerSheet(sel.tower); }
   var def = SOOJIN_SKILL.bless[kind];
   var src = tw || soojinFirstTower();
-  state.blessing = { kind: kind, left: SOOJIN_SKILL.blessDur };
+  var bDur = (def && def.isPrank) ? Math.round(rand(SOOJIN_SKILL.prankDurMin, SOOJIN_SKILL.prankDurMax)) : SOOJIN_SKILL.blessDur;
+  state.blessing = { kind: kind, left: bDur, dur: bDur };
   /* 기존 타워 잔잡담은 정리하고, 손수진이 축복 종류별 색으로 전용 대사 + 아군 최대 6기 감사 말풍선 */
   bubbleOwnerClear();
   if(src) sayTower(src, def.line, def.color);
@@ -4440,9 +4587,9 @@ function syncBlessingUI(){
   if(blessBannerEl.style && blessBannerEl.style.setProperty) blessBannerEl.style.setProperty('--bc', def.color);
   else if(blessBannerEl.style) blessBannerEl.style.borderColor = def.color;
   if(blessIconEl) blessIconEl.textContent = def.icon;
-  if(blessNameEl) blessNameEl.textContent = def.name;
+  if(blessNameEl) blessNameEl.textContent = def.banner || def.name;
   if(blessTimeEl) blessTimeEl.textContent = t10.toFixed(1) + 's';
-  if(blessBarEl && blessBarEl.style) blessBarEl.style.width = Math.max(0, Math.min(100, (bl.left / SOOJIN_SKILL.blessDur) * 100)).toFixed(1) + '%';
+  if(blessBarEl && blessBarEl.style) blessBarEl.style.width = Math.max(0, Math.min(100, (bl.left / (bl.dur || SOOJIN_SKILL.blessDur)) * 100)).toFixed(1) + '%';
 }
 
 function cutinShow(success, kind, outcome){
@@ -5024,6 +5171,9 @@ function leak(e){
 }
 
 function fire(tw, target, st){
+  if(tw.type === 'soojin' && !(state.blessing && state.blessing.kind === 'mercy' && state.blessing.left > 0)){
+    return;
+  }
   var T = TYPES[tw.type];
   state.shots = (state.shots || 0) + 1;
   tw.lastFire = state.time;
@@ -5184,7 +5334,9 @@ function fire(tw, target, st){
     state.shake = Math.min(1, state.shake + 0.03);
     sfx.gold();
   } else if(tw.type === 'soojin'){
-    soojinLaserFire(tw, target, st);
+    if(state.blessing && state.blessing.kind === 'mercy' && state.blessing.left > 0){
+      soojinLaserFire(tw, target, st);
+    }
   } else if(tw.type === 'manager'){
     managerLaserFire(tw, target, st);
   } else if(tw.type === 'director'){
@@ -5562,7 +5714,7 @@ function update(dt){
     var eRes = (ETYPES[e.type] && ETYPES[e.type].slowResist) || 0;
     var sp = e.stun > 0 ? 0 : e.speed * (e.slow > 0 ? (1 - e.slowAmt * (1 - eRes)) : 1);
     if(e.slow > 0) e.slow = Math.max(0, e.slow - dt);
-    e.s += sp * dt;
+    if(state.blessing && state.blessing.kind === 'prank_moonwalk' && state.blessing.left > 0){ e.s = Math.max(0, e.s - sp * 0.55 * dt); } else { e.s += sp * dt; }
     var pth = paths[e.lane] || paths[0];
     if(!pth) continue;
     /* v1.3.3 : 빛이 있으라 — 살아있는 적이 경로 80% 도달 시 1판 1회 자동 발동 (컷인 시작 → 이번 프레임 전투 정지) */
@@ -9443,6 +9595,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
+var AUTOSAVE_BUILD = '20261219-191145';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
@@ -9457,6 +9610,7 @@ function saveAutoState(){
     if(state.wave <= 0 && state.towers.length === 0 && state.round <= 1) return;
     var snap = {
       v: 1,
+      build: AUTOSAVE_BUILD,
       ts: Date.now(),
       round: state.round,
       map: state.map,
@@ -9514,7 +9668,7 @@ function loadAutoState(){
     var raw = localStorage.getItem(AUTOSAVE_KEY);
     if(!raw) return false;
     var snap = JSON.parse(raw);
-    if(!snap || snap.v !== 1 || !snap.round) return false;
+    if(!snap || snap.v !== 1 || snap.build !== AUTOSAVE_BUILD || !snap.round){ clearAutoState(); return false; }
     state.round = snap.round;
     state.map = snap.map || 0;
     layout();
