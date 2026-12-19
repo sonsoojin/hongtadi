@@ -1320,7 +1320,7 @@ body{
 @media (max-width:370px){
   .brand span{display:none}
   .codexbtn,.meterbtn,.rankbtn{flex-basis:62px;font-size:11px;gap:3px}
-  .nextbtn{font-size:12px;gap:4px}
+  .nextbtn{font-size:clamp(10.5px,3vw,12px);letter-spacing:-.02em;gap:4px;white-space:nowrap}
 }
 @media (max-width:340px){
   .nextbtn em{display:none}
@@ -2096,7 +2096,7 @@ var SOOJIN_SKILL = {
              line:'천리안의 축복 — 어디에 있든 내 눈에 보인다!' },
     crit:  { kind:'crit',  name:'필중의 축복', banner:'필중 · 치명100%',   color:'#f7c948', icon:'✦', symbol:'✦',
              line:'필중의 축복 — 모든 일격이 치명타로 꽂힌다!' },
-    mercy: { kind:'mercy', name:'신의 자비', banner:'신의 자비 · 직접공격',     color:'#c084fc', icon:'🌌', symbol:'🌌',
+    mercy: { kind:'mercy', name:'신의 자비', banner:'신의 자비 · 직접공격',     color:'#c084fc', icon:'✦', symbol:'✦',
              line:'신의 자비 — 이번엔 내가 직접 쓸어버리겠노라!' },
     prank_gold:     { kind:'prank_gold', isPrank:true, name:'신의 장난 · 황금왕 대란', banner:'😈 장난 · 전원 황금왕', color:'#fbbf24', icon:'😈', symbol:'😈',
                       line:'신의 장난! 20초간 전부 황금왕으로 변해라~!' },
@@ -4062,8 +4062,8 @@ function tryGacha(sp){
       state.soojinPulledThisRound = true;   /* v1.3.3 : 한 라운드 1회 — 다음 라운드까지 재등장 없음 */
       jackpotFx(sp.x, sp.y, TYPES[type].color);
       soojinCutinStart(tw, function(){
-        banner('🌌 초월자 손수진 강림!!');
-        toast('🌌 히든 초월자 강림! 베일에 싸인 절대 신', 4200);
+        banner('초월자 손수진 강림!!');
+        toast('히든 초월자 강림! 베일에 싸인 절대 신', 4200);
         soojinBubbleBurst(tw, '내가 왔도다', '#a78bfa', SOOJIN_PRAISE_LINES, '#ffe28a');
       });
     } else if(type === 'gold'){
@@ -4120,7 +4120,7 @@ var skRiseCutEl = document.getElementById('skRiseCut');     /* v1.3.3 : 다시 �
 var CUT_TEXT = {
   thanos: { skill:'진(眞) 각성 · 반토막의 승호', shout:'핑거 스냅!' },
   boss4:  { skill:'👑 탈모빔 황제', shout:'사라져라 머리머리!' },
-  soojin: { skill:'🌌 초월자 손수진', shout:'내가 왔도다' }
+  soojin: { skill:'초월자 손수진', shout:'내가 왔도다' }
 };
 var cut = { active:false, t:0, success:true, tw:null, boom:false, sayLater:null, kind:'thanos', boss:null, outcome:null, boomSpots:null, after:null };
 
@@ -8774,7 +8774,7 @@ function openTowerSheet(tw){
     ((tw.type === 'slacker')
       ? '<p class="thdesc">기본 홍승호보다 <b style="color:#ffb3c0">초당딜 45% 낮음</b> · 사거리 짧음 · 공속 느림<br>팔면 <b style="color:#ffe28a">15골드</b> 돌려받고 자리를 비울 수 있다 ㅋ</p>'
       : (tw.type === 'soojin'
-        ? '<p class="thdesc" style="margin-bottom:8px;color:#d9ccff">🌌 100일에 한 번 깨어나는 절대 신 — 세상에 존재하지 않던 초월자.</p>'
+        ? '<p class="thdesc" style="margin-bottom:8px;color:#d9ccff">100일에 한 번 깨어나는 절대 신 — 세상에 존재하지 않던 초월자.</p>'
         : '<p class="thdesc" style="color:var(--mint);margin-bottom:8px">' + towerNextUpHint(tw) + '</p>')) +
     evoBlockHTML(tw) +
     '<div class="sheet-actions">' +
@@ -9595,7 +9595,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261219-191145';
+var AUTOSAVE_BUILD = '20261219-192022';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
