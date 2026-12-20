@@ -1804,6 +1804,105 @@ setTimeout(function logSilentVisit(){
 
 var RANKING_CONFIG = { url: 'https://pjduifvlfnkrgljlxplr.supabase.co', key: 'sb_publishable_W6W2ushMQ4rUq1KpGrfdtA_9CJ_SfQC', table: 'hongtadi_ranks' };
 
+/* ================= SILENT PLAY SESSION LOGGER (hongtadi_plays) ================= */
+var _playSid = 'ps-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+var _playStartMs = Date.now();
+var _playClosed = false;
+var _visitNum = (function(){
+  try{
+    var k = 'hongtadi.vnum.v1';
+    var n = parseInt(localStorage.getItem(k) || '0', 10) || 0;
+    n += 1;
+    localStorage.setItem(k, String(n));
+    return n;
+  }catch(_){ return 1; }
+})();
+function resetPlaySession(){
+  _playSid = 'ps-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  _playStartMs = Date.now();
+  _playClosed = false;
+}
+function _detectPlayMeta(){
+  var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  var os = /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : (/Android/i.test(ua) ? 'Android' : (/Windows/i.test(ua) ? 'Windows' : (/Mac/i.test(ua) ? 'Mac' : 'PC')));
+  var scr = (typeof screen !== 'undefined' && screen.width && screen.height) ? (' ' + screen.width + 'x' + screen.height) : '';
+  var src = /KAKAOTALK/i.test(ua) ? 'KakaoTalk' : ((typeof document !== 'undefined' && document.referrer) ? document.referrer.slice(0, 60) : 'Direct');
+  var vid = 'v-unknown';
+  try{
+    vid = localStorage.getItem('hongtadi.vid.v1') || ('v-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
+    localStorage.setItem('hongtadi.vid.v1', vid);
+  }catch(_){}
+  return { vid: vid, device: os + scr, source: src };
+}
+function _topTowerName(){
+  try{
+    if(!state || !state.dmgStats || !state.dmgStats.byType) return '';
+    var bt = state.dmgStats.byType, bestK = '', bestV = 0;
+    for(var k in bt){ if(bt[k] && bt[k].dmg > bestV){ bestV = bt[k].dmg; bestK = k; } }
+    return (bestK && TYPES[bestK]) ? TYPES[bestK].name : bestK;
+  }catch(_){ return ''; }
+}
+function syncPlayLog(outcome, forceClose){
+  try{
+    if(typeof location === 'undefined') return;
+    var host = location.hostname || '';
+    if(!host || (host.indexOf('github.io') === -1 && host.indexOf('ship.place') === -1)) return;
+    if(typeof state === 'undefined' || !state) return;
+    if(!state.running && state.wave <= 0 && (!state.towers || state.towers.length === 0)) return;
+    if(_playClosed && outcome === 'leave') return;
+    var meta = _detectPlayMeta();
+    var dur = Math.max(0, Math.round((Date.now() - _playStartMs) / 1000));
+    var gotGold = false, gotSoojin = !!state.soojinPulledThisRound, refCnt = 0;
+    var tws = state.towers || [];
+    for(var i=0;i<tws.length;i++){
+      if(tws[i].type === 'gold') gotGold = true;
+      if(tws[i].type === 'soojin') gotSoojin = true;
+      if(tws[i].type === 'reformed') refCnt++;
+    }
+    if(forceClose) _playClosed = true;
+    var payload = {
+      session_id: _playSid,
+      visitor_id: meta.vid,
+      visit_num: _visitNum,
+      device: meta.device,
+      source: meta.source,
+      build: typeof AUTOSAVE_BUILD !== 'undefined' ? AUTOSAVE_BUILD : 'unknown',
+      round: state.round || 1,
+      w: typeof waveIdx === 'function' ? waveIdx(state.wave || 0) : (state.wave || 0),
+      wave: state.wave || 0,
+      duration_sec: dur,
+      outcome: outcome || 'playing',
+      kills: state.kills || 0,
+      earned: Math.round(state.earned || 0),
+      lives: state.lives || 0,
+      tower_count: tws.length,
+      gacha_rolls: state.gachaRolls || 0,
+      got_gold: gotGold,
+      got_soojin: gotSoojin,
+      reformed_count: refCnt,
+      top_tower: _topTowerName()
+    };
+    fetch('https://pjduifvlfnkrgljlxplr.supabase.co/rest/v1/hongtadi_plays?on_conflict=session_id', {
+      method: 'POST',
+      headers: {
+        'apikey': 'sb_publishable_W6W2ushMQ4rUq1KpGrfdtA_9CJ_SfQC',
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(function(){});
+  }catch(_){}
+}
+if(typeof window !== 'undefined'){
+  window.addEventListener('pagehide', function(){ syncPlayLog('leave', true); });
+  if(typeof document !== 'undefined'){
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'hidden') syncPlayLog('leave', false);
+    });
+  }
+}
+
 /* ================= utils ================= */
 var PI2 = Math.PI * 2;
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
@@ -3659,6 +3758,7 @@ function waveClear(){
     state.nextTimer = 10;
   }
   syncUI(true);
+  syncPlayLog('playing', false);
 }
 
 function roundClearScreen(nextRound){
@@ -9815,6 +9915,7 @@ function pickOverLine(){
 }
 function gameOver(){
   state.over = true; state.ended = true; state.paused = false;
+  syncPlayLog('gameover', true);
   sfx.over();
   var line = pickOverLine();
   var recRes = recordBest();      /* v1.2.8 : 최고 기록 자동 저장 · 신기록 판정 */
@@ -9848,6 +9949,7 @@ function gameOver(){
 }
 function victoryScreen(){
   state.ended = true;
+  syncPlayLog('victory', true);
   sfx.win();
   var recRes = recordBest();      /* v1.2.8 : 최고 기록 자동 저장 */
   recRes.isNew = isBetterRecord(currentRecord(), state.runStartBest || null);   /* 이번 판 시작 기록 대비 신기록 */
@@ -9880,6 +9982,8 @@ function victoryScreen(){
 }
 
 function restart(keepAuto){
+  if(!keepAuto && state.running && !state.ended) syncPlayLog('restart', true);
+  if(!keepAuto) resetPlaySession();
   if(!keepAuto) clearAutoState();
   rankSubmittedThisRun = false;
   hideModal();
@@ -9913,6 +10017,8 @@ function restart(keepAuto){
 
 function restartAtRound(r){
   if(r <= 1){ restart(); return; }
+  if(state.running && !state.ended) syncPlayLog('restart', true);
+  resetPlaySession();
   rankSubmittedThisRun = false;
   var R = ROUNDS[r-1];
   hideModal();
@@ -9949,7 +10055,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261220-201500';
+var AUTOSAVE_BUILD = '20261220-203000';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
