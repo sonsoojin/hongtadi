@@ -2214,12 +2214,12 @@ var TYPES = {
            snap:true, up:{ dmg:1, rate:1 } },
   /* 폐급 (뽑기 64%) : 기본보다 약하고 느리고 짧다. 팔면 15골드 회수 · v1.0.2 : Lv.8에서 ✨ 갱생한 홍승호로 진화 (3%) */
   slacker:{ key:'slacker', name:'폐급 홍승호', short:'폐급', tag:'폐급·월급루팡', cost:21, color:'#9aa7bb',
-           dmg:13, rate:0.62, range:74, desc:'기본보다 약하고 느리고 짧다 · 팔면 15골드 회수 · Lv.8에서 ✨ 갱생한 홍승호로 진화 (10%)',
+           dmg:13, rate:0.62, range:74, desc:'기본보다 약하고 느리고 짧다 · 팔면 15골드 회수 · Lv.8에서 ✨ 갱생한 홍승호로 진화 (5%)',
            up:{ dmg:1.22, rate:0.94 } },
   /* v1.0.2 : ✨ 갱생한 홍승호 (토템) — 폐급 홍승호 Lv.8에서 진화 (성공 3% · 500G). 공격·타겟팅·발사 모션 없음
      · 최대 5기 보유 · 필드 위 n기마다 뽑기 기운이 은근히 오른다 (내부 로직 · UI에 확률 숫자 비노출) */
   reformed:{ key:'reformed', name:'갱생한 홍승호', short:'갱생', tag:'토템·기운', cost:500, color:'#ffd966',
-           dmg:0, rate:999, range:0, desc:'이상하게 기운이 감돌아… 뭔가 뽑기가 잘 될 것만 같다. (최대 5기 보유 가능)',
+           dmg:0, rate:999, range:0, desc:'폐급에서 정신 차리고 거듭난 홍승호. 어떤 기운을 품고 깨어날지는 직접 각성시켜 보기 전까지 아무도 모른다… (한 판 최대 5종 · 전 맵 적용)',
            up:{ dmg:1, rate:1 } },
   /* v1.3.1 : 🌌 초월자 손수진 (0.5% 히든 초월자) — 5연쇄 우주 광선 + 적 현재 체력 2% 비례 추가 피해
      · 주변 아군 초월 오라 공속 +60% / 공격력 +35% · 판매 불가 · Lv.8 이후 무한 초월 강화 가능
@@ -2253,8 +2253,8 @@ var EVOLVE = {
              label:'⚡ 진화: 과장 홍승호 (50%)' },
   director:{ key:'director', from:'manager', to:'director', cost:3000, chance:0.10,
              label:'👑 최종 진화: 공장장 홍승호 (10%)' },
-  reformed:{ key:'reformed', from:'slacker', to:'reformed', cost:500, chance:0.10,
-             label:'✨ 갱생: 갱생한 홍승호 (10%)' }
+  reformed:{ key:'reformed', from:'slacker', to:'reformed', cost:500, chance:0.05,
+             label:'✨ 갱생: 갱생한 홍승호 (5%)' }
 };
 /* v1.0.2 : 갱생한 홍승호(토템) 최대 5기 보유 제한 + 필드 위 토템 수 */
 var REFORMED_MAX = 5;
@@ -2268,23 +2268,54 @@ function countReformedTowers(){
    한 번 소진되면(state.reformedExhausted) 그 판에서는 새로 진화한 갱생도 즉시 소진 상태(돌)로 태어난다. */
 var REFORMED_SPENT_DESC = '모든 기운을 다 써버린 듯… 지금은 그저 돌처럼 조용히 서 있다. (효과 소진)';
 var REFORMED_SPENT_TAG = '토템·소진';
-var REFORMED_EXHAUST_MSG = '✨ 갱생한 홍승호의 기운이 모두 빠져나가 잠잠해졌습니다…';
-function countActiveReformedTowers(){
-  /* !tw.totemSpent 인 reformed만 카운트 · 소진된 판이면 무조건 0 (확률 버프 0) */
-  if(typeof state === 'undefined' || !state || !state.towers || state.reformedExhausted) return 0;
-  var n = 0;
+var REFORMED_EXHAUST_MSG = '✨ 행운의 기운이 모두 빠져나가 잠잠해졌습니다…';
+var REFORMED_ORDER = ['luck','fury','gale','greed','shackle'];
+var REFORMED_KINDS = {
+  luck:    { key:'luck',    name:'행운의 기운', tag:'토템·행운의 기운', color:'#ffd966',
+             desc:'이상하게 기운이 감돌아… 뭔가 뽑기가 잘 될 것만 같다.' },
+  fury:    { key:'fury',    name:'광폭의 기운', tag:'토템·광폭의 기운', color:'#ff7b54',
+             desc:'아군 전체 타워 공격력 +18% · 치명타 확률 +10%' },
+  gale:    { key:'gale',    name:'질풍의 기운', tag:'토템·질풍의 기운', color:'#5ce1e6',
+             desc:'아군 전체 타워 공격 속도 +22%' },
+  greed:   { key:'greed',   name:'탐욕의 기운', tag:'토템·탐욕의 기운', color:'#ffe066',
+             desc:'적 처치 골드 +15% · 웨이브 클리어 보너스 +80G' },
+  shackle: { key:'shackle', name:'족쇄의 기운', tag:'토템·족쇄의 기운', color:'#b388ff',
+             desc:'전체 적 이동 속도 -12% · 받는 피해 +12%' }
+};
+function reformedKindOf(tw){
+  if(!tw || tw.type !== 'reformed') return null;
+  return (tw.reformedKind && REFORMED_KINDS[tw.reformedKind]) ? tw.reformedKind : 'luck';
+}
+function remainingReformedKinds(){
+  var seen = (typeof state !== 'undefined' && state && state.reformedSeen) ? state.reformedSeen : {};
+  var out = [];
+  for(var i=0;i<REFORMED_ORDER.length;i++){
+    var k = REFORMED_ORDER[i];
+    if(!seen[k]) out.push(k);
+  }
+  return out;
+}
+function hasActiveReformedKind(kind){
+  if(typeof state === 'undefined' || !state || !state.towers) return false;
+  if(kind === 'luck' && state.reformedExhausted) return false;
   for(var i=0;i<state.towers.length;i++){
     var tw = state.towers[i];
-    if(tw && tw.type === 'reformed' && !tw.totemSpent) n++;
+    if(!tw || tw.type !== 'reformed') continue;
+    if(reformedKindOf(tw) !== kind) continue;
+    if(kind === 'luck' && tw.totemSpent) continue;
+    return true;
   }
-  return n;
+  return false;
+}
+function countActiveReformedTowers(){
+  return hasActiveReformedKind('luck') ? 1 : 0;
 }
 function exhaustReformedTotems(){
-  if(countActiveReformedTowers() <= 0) return false;
+  if(!hasActiveReformedKind('luck')) return false;
   state.reformedExhausted = true;
   for(var i=0;i<state.towers.length;i++){
     var tw = state.towers[i];
-    if(tw && tw.type === 'reformed') tw.totemSpent = true;
+    if(tw && tw.type === 'reformed' && reformedKindOf(tw) === 'luck') tw.totemSpent = true;
   }
   return true;
 }
@@ -2601,9 +2632,9 @@ var ROUNDS = [
   /* v1.1.1 : 매운맛 밸런스 튜닝 — g4(31W~ 성장률)만 상향 (1~30W 곡선 · hpBase · goldMul · countMul · 마릿수 표 유지)
      1R g4 1.060→1.076 (W50 +34.9%) · 2R g4 1.042→1.060 (W60 +67.2% · W80 +135.5%) · 3R g4 1.032→1.038 (W60 +19.0% · W80 +33.6% · W100 +50.0%)
      + FINAL_WAVE[0].bossHpMul 1.6→1.8 (1R W50) · BOSS_WAVE_HP 60/90 ×1.18 (대보스 톱니 보정) */
-  { id:1, name:'출근길 S코스',            startGold:60,  hpBase:46, g1:1.15, g2:1.186, g3:1.148, g4:1.076, goldMul:1.55, countMul:1.15, newMul:1.00, gapMul:0.84, fastMul:1.00, tankMul:1.00 },
-  { id:2, name:'🏭 창원공장 베어링 라인',  startGold:150, hpBase:71, g1:1.15, g2:1.180, g3:1.112, g4:1.060, goldMul:2.10, countMul:1.20, newMul:1.00, gapMul:0.77, fastMul:1.15, tankMul:1.20 },
-  { id:3, name:'🏭 NSK 창원공장 출하장',   startGold:240, hpBase:65, g1:1.15, g2:1.190, g3:1.132, g4:1.038, goldMul:2.15, countMul:1.20, newMul:0.80, gapMul:0.74, fastMul:1.30, tankMul:1.40 }
+  { id:1, name:'출근길 S코스',            startGold:60,  hpBase:46, g1:1.15, g2:1.186, g3:1.148, g4:1.0855, goldMul:1.55, countMul:1.15, newMul:1.00, gapMul:0.84, fastMul:1.00, tankMul:1.00 },
+  { id:2, name:'🏭 창원공장 베어링 라인',  startGold:150, hpBase:71, g1:1.15, g2:1.180, g3:1.112, g4:1.045, goldMul:2.10, countMul:1.20, newMul:1.00, gapMul:0.77, fastMul:1.15, tankMul:1.20 },
+  { id:3, name:'🏭 NSK 창원공장 출하장',   startGold:240, hpBase:65, g1:1.15, g2:1.190, g3:1.132, g4:1.0405, goldMul:2.15, countMul:1.20, newMul:0.80, gapMul:0.74, fastMul:1.30, tankMul:1.40 }
 ];
 
 /* wave table : [normal, fast, tank, armor, dash, regen, swarm, bossFlag]
@@ -3012,7 +3043,8 @@ var state = {
   paused: false, over: false, victory: false,
   ended: false, speed: 1, shake: 0, time: 0, running: false, endless: false,
   gachaRolls: 0,                     /* v1.2.8 : 이번 판 뽑기 시도 횟수 — 비용 = 70 + n×15 (상한 없음 · 무한 상승) */
-  reformedExhausted: false,          /* v1.0.3 : 토템 소진 — gold/soojin 등장으로 한 번 소진되면 그 판 내내 새 갱생도 잠듦 */
+  reformedExhausted: false,
+  reformedSeen: {},          /* v1.0.3 : 토템 소진 — gold/soojin 등장으로 한 번 소진되면 그 판 내내 새 갱생도 잠듦 */
   runStartBest: null,                /* v1.2.8 : 이번 판 시작 시점 최고 기록 스냅샷 (신기록 판정) */
   dmgStats: null,
   /* v1.3.3 : 초월자 손수진 3대 신의 권능 · 라운드 1회 제한 */
@@ -3611,7 +3643,7 @@ function tickEnemySpecials(e, dt){
 function waveClear(){
   state.waveActive = false;
   var wi = waveIdx(state.wave);
-  var bonus = 3 + Math.floor(wi / 4);
+  var bonus = 3 + Math.floor(wi / 4) + (hasActiveReformedKind('greed') ? 80 : 0);
   if(wi > 100) bonus = Math.max(1, Math.round(bonus * endlessGoldMul(wi)));   /* v1.2.8 : endlessGoldMul = 1 → 감쇠 없음 */
   state.gold += bonus; state.earned += bonus;
   banner('WAVE CLEAR  +' + bonus + '골드');
@@ -3721,6 +3753,8 @@ function towerStats(tw){
   var fixedRangeTower = (tw.type === 'basic' || tw.type === 'manager' || tw.type === 'director');
   var range = fixedRangeTower ? T.range : (T.range * (1 + rangeBonusForLevel(tw.level || 1)));
   /* v1.3.3 : 초월자 손수진의 축복(15초) — 분노(공격력 ×2.0) · 신속(rate ×0.5 = 공속 ×2.0) · 천리안(사거리 ×1.5) */
+  if(hasActiveReformedKind('fury')) dmg *= 1.18;
+  if(hasActiveReformedKind('gale')) rate *= (1 / 1.22);
   if(soojinBlessingActive('fury')) dmg *= SOOJIN_SKILL.blessDmgMul;
   if(soojinBlessingActive('haste')) rate *= SOOJIN_SKILL.blessRateMul;
   if(soojinBlessingActive('sight')) range *= SOOJIN_SKILL.blessRangeMul;
@@ -3836,7 +3870,7 @@ function tryEvolve(tw){
   var ev = evolveOptionFor(tw);
   if(!ev) return false;
   /* v1.0.2 : 갱생한 홍승호 최대 5기 보유 제한 — 이미 5기면 진화 시도 차단 (골드 미차감) */
-  if(ev.to === 'reformed' && countReformedTowers() >= REFORMED_MAX){ toast('갱생한 홍승호는 최대 5기까지만 보유할 수 있어요!'); sfx.tap(); return false; }
+  if(ev.to === 'reformed' && (countReformedTowers() >= REFORMED_MAX || remainingReformedKinds().length === 0)){ toast('이번 판의 5종 갱생 기운을 모두 각성했어요!'); sfx.tap(); return false; }
   if(state.gold < ev.cost){ toast('골드가 부족해요 · ' + fmt(ev.cost) + '골드'); sfx.tap(); return false; }
   state.gold -= ev.cost;
   tw.invested = (tw.invested || 0) + ev.cost;
@@ -3875,7 +3909,16 @@ function tryEvolve(tw){
   var oldType = tw.type;
   tw.basePaid = (typeof tw.basePaid === 'number' ? tw.basePaid : TYPES[oldType].cost) + ev.cost;
   tw.type = ev.to;
-  tw.totemSpent = (ev.to === 'reformed' && !!state.reformedExhausted);   /* v1.0.3 : 소진된 판에선 새로 진화해도 즉시 소진 상태 */
+  if(ev.to === 'reformed'){
+    var pool = remainingReformedKinds();
+    var rk = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 'luck';
+    tw.reformedKind = rk;
+    if(!state.reformedSeen) state.reformedSeen = {};
+    state.reformedSeen[rk] = true;
+    tw.totemSpent = (rk === 'luck' && !!state.reformedExhausted);
+  } else {
+    tw.totemSpent = false;
+  }
   tw.level = 1;
   tw.pop = 1;
   if(tw.cd > 0.1) tw.cd = 0.1;
@@ -3888,7 +3931,8 @@ function tryEvolve(tw){
   state.shake = Math.min(1, state.shake + 0.4);
   flashScreen('jackpot');
   sfx.evolve();
-  banner(ev.to === 'manager' ? '⚡ 진화 성공!! 과장 홍승호!!' : (ev.to === 'reformed' ? '✨ 갱생 성공!! 갱생한 홍승호!!' : '👑 최종 진화!! 공장장 홍승호!!'));
+  banner(ev.to === 'manager' ? '⚡ 진화 성공!! 과장 홍승호!!' : (ev.to === 'reformed' ? ('✨ 갱생 성공!! ' + REFORMED_KINDS[reformedKindOf(tw)].name + '!') : '👑 최종 진화!! 공장장 홍승호!!'));
+  rebuildBuffs();
   sayTower(tw, pickLine(tw, towerLinePool(tw)));   /* v1.0.3 : 소진된 판에서 새로 진화하면 소진 전용 대사 */
   syncUI(true);
   return 'success';
@@ -4010,18 +4054,34 @@ function sellTower(tw){
 /* GACHA_TABLE(위 config)의 누적 확률로 뽑기 결과를 정한다 */
 function gachaTypeFor(roll){
   var acc = 0;
-  /* v1.0.3 : 활성 갱생한 홍승호(토템) n기(최대 5기) — gold·thanos·soojin 각 +n%p (합계 +3n%p 를 꽝에서 차감)
-     · 소진된 토템(tw.totemSpent)은 카운트 · 버프 0 · soojinRoundLocked() 이면 soojin 몫은 기존처럼 꽝 처리 (건너뜀)
-     · 이 수치는 UI에 절대 노출하지 않는다 */
+  /* 활성 갱생한 홍승호(토템) n기(최대 5기) — gold +7n%p · soojin +5n%p · thanos +n%p (꽝 → 부족 시 폐급 비중에서 차감) */
   var totemN = Math.min(REFORMED_MAX, countActiveReformedTowers());
+  var locked = soojinRoundLocked();
+  var list = [];
+  var nonSlackerSum = 0;
+  var slackerPct = 0;
   for(var i=0;i<GACHA_TABLE.length;i++){
-    /* v1.3.3 : 한 라운드 1회 제한 — 이번 라운드에 손수진이 나왔거나 필드에 있으면 soojin 0.5% 구간은 꽝(38.0%) 처리 */
-    if(GACHA_TABLE[i].type === 'soojin' && soojinRoundLocked()) continue;
+    var t = GACHA_TABLE[i].type;
+    if(t === 'soojin' && locked) continue;
     var pct = GACHA_TABLE[i].pct;
-    if(totemN > 0 && (GACHA_TABLE[i].type === 'gold' || GACHA_TABLE[i].type === 'thanos')) pct += totemN;
-    if(totemN > 0 && GACHA_TABLE[i].type === 'soojin') pct += totemN * 0.1;
-    acc += pct;
-    if(roll < acc / 100) return GACHA_TABLE[i].type;
+    if(totemN > 0){
+      if(t === 'gold') pct += totemN * 7;
+      else if(t === 'soojin') pct += totemN * 5;
+      else if(t === 'thanos' || t === 'devilclaw' || t === 'clone') pct += totemN;
+    }
+    if(t === 'slacker'){ slackerPct = pct; list.push({ type:t, pct:pct }); }
+    else { nonSlackerSum += pct; list.push({ type:t, pct:pct }); }
+  }
+  if(nonSlackerSum + slackerPct > 100){
+    var rem = Math.max(0, 100 - nonSlackerSum);
+    for(var j=0;j<list.length;j++) if(list[j].type === 'slacker') list[j].pct = rem;
+  }
+  var total = 0;
+  for(var k=0;k<list.length;k++) total += list[k].pct;
+  var scale = (total > 100) ? (100 / total) : 1;
+  for(var m=0;m<list.length;m++){
+    acc += list[m].pct * scale;
+    if(roll < acc / 100) return list[m].type;
   }
   return null;                          /* 꽝 (나머지 확률) */
 }
@@ -5276,6 +5336,8 @@ function damage(e, amt, crit, color, src){
   if(e.dead) return;
   /* v1.3.3 : 필중의 축복 — 모든 공격이 100% 크리티컬 (범용 치명타 배율 ×1.7 · 방어 무시 · CRIT 표시) */
   if(!crit && soojinBlessCritOn()){ crit = true; amt = amt * SOOJIN_SKILL.blessCritMul; }
+  if(hasActiveReformedKind('shackle')) amt = amt * 1.12;
+  if(!crit && hasActiveReformedKind('fury') && Math.random() < 0.10){ crit = true; amt = amt * 1.5; }
   if(e.vulnDur > 0 && e.vuln > 0) amt = amt * (1 + e.vuln);
   var DE = ETYPES[e.type];
   if(DE && DE.dr && !crit) amt = amt * (1 - DE.dr);   /* 중장갑 : 치명타만 뚫는다 */
@@ -5305,7 +5367,7 @@ function killEnemy(e){
   state.kills++;
   var KE = ETYPES[e.type] || ETYPES.normal;
   var GR = ROUNDS[state.round-1] || ROUNDS[0];
-  var g = Math.round(e.gold * (GR.goldMul || 1) * endlessGoldMul(waveIdx(state.wave)));   /* v1.2.8 : endlessGoldMul = 1 (원래 증가율 복구) */
+  var g = Math.round(e.gold * (GR.goldMul || 1) * endlessGoldMul(waveIdx(state.wave)) * (hasActiveReformedKind('greed') ? 1.15 : 1));
   state.gold += g; state.earned += g;
   state.numbers.push({ x:e.x, y:e.y-16, vy:-34, life:0.95, max:0.95, txt:'+'+g+'골드', color:'#ffe28a', size:12 });
   burst(e.x, e.y, e.color, e.isBoss ? 26 : 8);
@@ -5904,7 +5966,7 @@ function update(dt){
     /* 재생·소환·광폭화·보스 스킬 같은 신규 몹 능력 */
     if(!e.dead && (ETYPES[e.type] && (ETYPES[e.type].heal || ETYPES[e.type].summon || ETYPES[e.type].enrage || ETYPES[e.type].regen || ETYPES[e.type].boss))) tickEnemySpecials(e, dt);
     var eRes = (ETYPES[e.type] && ETYPES[e.type].slowResist) || 0;
-    var sp = e.stun > 0 ? 0 : e.speed * (e.slow > 0 ? (1 - e.slowAmt * (1 - eRes)) : 1);
+    var sp = e.stun > 0 ? 0 : e.speed * (e.slow > 0 ? (1 - e.slowAmt * (1 - eRes)) : 1) * (hasActiveReformedKind('shackle') ? 0.88 : 1);
     if(e.slow > 0) e.slow = Math.max(0, e.slow - dt);
     if(state.blessing && state.blessing.kind === 'prank_moonwalk' && state.blessing.left > 0){ e.s = Math.max(0, e.s - sp * 0.55 * dt); } else { e.s += sp * dt; }
     var pth = paths[e.lane] || paths[0];
@@ -6853,8 +6915,8 @@ function drawAuraFront(t, tw, c){
 function drawTowers(t){  for(var i=0;i<state.towers.length;i++){
     var tw = state.towers[i];
     var T = TYPES[tw.type];
-    var spentR = (tw.type === 'reformed' && tw.totemSpent);   /* v1.0.3 : 소진된 갱생한 홍승호 — 차분한 회색 돌 톤 */
-    var c = spentR ? '#8793a3' : T.color;
+    var spentR = (tw.type === 'reformed' && reformedKindOf(tw) === 'luck' && tw.totemSpent);
+    var c = spentR ? '#8793a3' : (tw.type === 'reformed' ? REFORMED_KINDS[reformedKindOf(tw)].color : T.color);
     var isSel = sel.tower === tw;
     var pop = tw.pop || 0;
     var bob = Math.sin(t*2.2 + i)*1.1;
@@ -6867,7 +6929,16 @@ function drawTowers(t){  for(var i=0;i<state.towers.length;i++){
     ctx.beginPath(); ctx.arc(0, 6, 30, 0, PI2); ctx.fill();
 
     /* 에픽·전설 타워의 상시 반짝이는 아우라 — v1.0.3 : 소진된 reformed 는 호출 자체를 하지 않는다 */
-    if(tw.type === 'clone' || tw.type === 'gold' || tw.type === 'thanos' || tw.type === 'goblin' || tw.type === 'director' || tw.type === 'soojin' || (tw.type === 'reformed' && !tw.totemSpent)) drawLegendAura(t, tw, c);
+    if(tw.type === 'clone' || tw.type === 'gold' || tw.type === 'thanos' || tw.type === 'goblin' || tw.type === 'director' || tw.type === 'soojin' || (tw.type === 'reformed' && !spentR)) drawLegendAura(t, tw, c);
+    if(tw.type === 'reformed' && !spentR){
+      var pulse = 0.5 + 0.5 * Math.sin(t * 3.4 + i);
+      ctx.save();
+      ctx.strokeStyle = c;
+      ctx.globalAlpha = 0.35 + pulse * 0.35;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(0, 10, 24 + pulse * 3, 9.5 + pulse * 1.4, 0, 0, PI2); ctx.stroke();
+      ctx.restore();
+    }
 
     /* base platform */
     ctx.beginPath();
@@ -8457,7 +8528,7 @@ function towerUpHint(key){
   if(key === 'goblin')    return '업글 없음 · 팔면 0~999G (빠찡꼬)';
   if(key === 'soojin')    return '업글: 공격 +40% · 공속 +8% · 사거리↑ (Lv.1~8) · Lv.8 🔥 초월 (무한) · 판매 불가';
   if(key === 'reformed')  return '토템 · 공격 없음 · 최대 5기 보유 가능';   /* v1.0.2 : 확률 숫자 비노출 */
-  if(key === 'slacker')   return '업글: 공격 +22% (비추 · 팔면 15G) · Lv.8 ✨ 갱생한 홍승호로 진화 (10%) 또는 🔥 초월';
+  if(key === 'slacker')   return '업글: 공격 +22% (비추 · 팔면 15G) · Lv.8 ✨ 갱생한 홍승호로 진화 (5%) 또는 🔥 초월';
   return '업글: 공격 +22% (비추 · 팔면 15G) · Lv.8 🔥 초월';
 }
 /* v1.2.9 : 초월 강화 다음 단계 안내 (전 타워 공용 · 타노스는 쿨감/자폭률) */
@@ -8470,7 +8541,7 @@ function transcendHint(tw){
 }
 function towerNextUpHint(tw){
   /* v1.0.3 : 갱생한 홍승호 — 토템 전용 (업그레이드·초월 불가) · 활성이면 감성 문구, 소진이면 돌처럼 잠잠한 설명 */
-  if(tw.type === 'reformed') return tw.totemSpent ? REFORMED_SPENT_DESC : '이상하게 기운이 감돌아… 뭔가 뽑기가 잘 될 것만 같다. (최대 5기 보유 가능)';
+  if(tw.type === 'reformed'){ var rk = reformedKindOf(tw); return (rk === 'luck' && tw.totemSpent) ? REFORMED_SPENT_DESC : REFORMED_KINDS[rk].desc; }
   var maxLv = roundMaxLevel();
   var lv = tw.level || 1;
   var T = TYPES[tw.type];
@@ -8478,7 +8549,7 @@ function towerNextUpHint(tw){
     var ev = evolveOptionFor(tw);
     if(ev){
       /* v1.0.2 : 갱생한 홍승호 최대 5기 보유 중이면 추가 진화 불가 안내 */
-      if(ev.to === 'reformed' && countReformedTowers() >= REFORMED_MAX) return '✨ Lv.' + maxLv + ' MAX · 갱생한 홍승호 최대 5기 보유 중';
+      if(ev.to === 'reformed' && (countReformedTowers() >= REFORMED_MAX || remainingReformedKinds().length === 0)) return '✨ Lv.' + maxLv + ' MAX · 이번 판 5종 기운 모두 각성 완료';
       return '✨ Lv.' + maxLv + ' MAX · ' + ev.label + ' (' + fmt(ev.cost) + '골드)';
     }
     /* v1.2.9 : 전 타워 Lv.8 이후 초월 강화 안내 (basic·manager 는 진화 전용 · goblin 제외) */
@@ -8585,7 +8656,7 @@ function openCodex(){
               '<span>사거리 <b>' + Math.round(st.range) + '</b></span><span>최종 진화 <b>' + Math.round(EVOLVE.director.chance * 100) + '%</b></span>' +
               '<span>3갈래 <b>관통</b></span><span>초월 <b>+25%/회</b></span>';
     } else if(key === 'reformed'){
-      stats = '<span>공격 <b>없음</b></span><span>역할 <b>토템</b></span><span>최대 <b>5기</b></span>';
+      stats = '<span>공격 <b>없음</b></span><span>범위 <b>전 맵</b></span><span>각성 <b>5종 랜덤</b></span>';
     } else if(T.snap){
       stats = '<span>쿨 <b>' + T.rate.toFixed(0) + '초</b></span><span>자폭 <b>40→15%</b></span><span>Lv <b>1~8</b></span><span>초월 <b>쿨 -3초·자폭 -1%</b></span>';
     } else if(key === 'goblin'){
@@ -9026,7 +9097,7 @@ function openTowerSheet(tw){
   var dps = st.dmg / st.rate * (1 + (tw.buff||0));
   var badge = (tw.type === 'slacker') ? ' <b class="badge-pg">폐급</b>' : '';
   /* v1.0.3 : 갱생한 홍승호(토템)는 레벨 표기 대신 태그만 — 소진되면 '토템·소진' */
-  var lvHead = (tw.type === 'reformed') ? (tw.totemSpent ? REFORMED_SPENT_TAG : T.tag) : ('Lv.' + tw.level + (tw.level>=roundMaxLevel()?' · MAX':'') + ((tw.transcendent || 0) > 0 ? ' · 초월 +' + tw.transcendent : '') + ' · ' + T.tag);
+  var lvHead = (tw.type === 'reformed') ? ((reformedKindOf(tw) === 'luck' && tw.totemSpent) ? REFORMED_SPENT_TAG : REFORMED_KINDS[reformedKindOf(tw)].tag) : ('Lv.' + tw.level + (tw.level>=roundMaxLevel()?' · MAX':'') + ((tw.transcendent || 0) > 0 ? ' · 초월 +' + tw.transcendent : '') + ' · ' + T.tag);
   var html = '<div class="sheet-head">' +
     '<img class="sheet-fig" src="' + TOWER_SRC[tw.type] + '" style="--c:' + T.color + '" alt="">' +
     '<div class="sheet-title"><strong>' + T.name + badge + '</strong><span>' + lvHead + (tw.buff ? ' · 가속 +' + Math.round(tw.buff*100) + '%' + (tw.buffDmg ? ' · 공격력 +' + Math.round(tw.buffDmg*100) + '%' : '') : '') + '</span></div>' +
@@ -9039,13 +9110,13 @@ function openTowerSheet(tw){
           : '<div><span>공격력</span><b>' + Math.round(st.dmg) + '</b></div><div><span>공속</span><b>' + (st.rate >= 2 ? st.rate.toFixed(0) + '초' : (1/st.rate).toFixed(1) + '회/초') + '</b></div><div><span>사거리</span><b>' + Math.round(st.range) + '</b></div>')) +
     '</div>' +
     ((tw.type === 'slacker')
-      ? '<p class="thdesc">기본 홍승호보다 <b style="color:#ffb3c0">초당딜 45% 낮음</b> · 사거리 짧음 · 공속 느림<br>팔면 <b style="color:#ffe28a">15골드</b> 돌려받고 자리를 비울 수 있다 ㅋ<br>Lv.8에서 ✨ 갱생한 홍승호로 진화 (10%)</p>'
+      ? '<p class="thdesc">기본 홍승호보다 <b style="color:#ffb3c0">초당딜 45% 낮음</b> · 사거리 짧음 · 공속 느림<br>팔면 <b style="color:#ffe28a">15골드</b> 돌려받고 자리를 비울 수 있다 ㅋ<br>Lv.8에서 ✨ 갱생한 홍승호로 진화 (5%)</p>'
       : (tw.type === 'soojin'
         ? '<p class="thdesc" style="margin-bottom:8px;color:#d9ccff">100일에 한 번 깨어나는 절대 신 — 세상에 존재하지 않던 초월자.</p>'
         : (tw.type === 'reformed'
-          ? (tw.totemSpent
+          ? ((reformedKindOf(tw) === 'luck' && tw.totemSpent)
             ? '<p class="thdesc" style="color:#9aa8ba;margin-bottom:8px">' + REFORMED_SPENT_DESC + '</p>'
-            : '<p class="thdesc" style="color:#ffd966;margin-bottom:8px">' + T.desc + '</p>')
+            : '<p class="thdesc" style="color:' + REFORMED_KINDS[reformedKindOf(tw)].color + ';margin-bottom:8px">' + REFORMED_KINDS[reformedKindOf(tw)].desc + '</p>')
           : '<p class="thdesc" style="color:var(--mint);margin-bottom:8px">' + towerNextUpHint(tw) + '</p>'))) +
     evoBlockHTML(tw) +
     '<div class="sheet-actions">' +
@@ -9077,10 +9148,10 @@ function evoBlockHTML(tw){
   var ev = evolveOptionFor(tw);
   if(!ev) return '';
   /* v1.0.2 : 갱생한 홍승호 최대 5기 보유 제한 — 가득 차면 버튼 비활성화 + '최대 5기 보유 중' */
-  var maxed = (ev.to === 'reformed' && countReformedTowers() >= REFORMED_MAX);
+  var maxed = (ev.to === 'reformed' && (countReformedTowers() >= REFORMED_MAX || remainingReformedKinds().length === 0));
   var dis = maxed || state.gold < ev.cost;
   return '<button class="btn evo' + (ev.to === 'director' ? ' final' : '') + '" id="btnEvolve"' + (dis ? ' disabled' : '') + '>' +
-           '<span>' + ev.label + '</span><em>' + (maxed ? '최대 5기 보유 중' : (fmt(ev.cost) + '골드')) + '</em></button>' +
+           '<span>' + ev.label + '</span><em>' + (maxed ? '5종 모두 각성 완료' : (fmt(ev.cost) + '골드')) + '</em></button>' +
          '<div class="evo-note">' + (maxed
            ? '갱생한 홍승호는 최대 5기까지만 보유할 수 있어요'
            : ('성공 확률 ' + Math.round(ev.chance * 100) + '% · <b style="color:#ff8fa3">실패 시 소멸</b>')) + '</div>';
@@ -9158,7 +9229,7 @@ function liveSheet(){
     var ev = evolveOptionFor(tw);
     if(ev){
       /* v1.0.2 : 갱생한 홍승호 최대 5기 보유 중이면 진화 버튼 잠금 유지 + '최대 5기 보유 중' */
-      var evMax = (ev.to === 'reformed' && countReformedTowers() >= REFORMED_MAX);
+      var evMax = (ev.to === 'reformed' && (countReformedTowers() >= REFORMED_MAX || remainingReformedKinds().length === 0));
       var evDis = evMax || state.gold < ev.cost;
       var evHtml = '<span>' + ev.label + '</span><em>' + (evMax ? '최대 5기 보유 중' : (fmt(ev.cost) + '골드')) + '</em>';
       if(evb.__html !== evHtml){ evb.innerHTML = evHtml; evb.__html = evHtml; }
@@ -9828,6 +9899,7 @@ function restart(keepAuto){
   soojinReset();            /* v1.3.1 : 초월자 손수진 강림 컷인도 판과 함께 정리 */
   state.soojinPulledThisRound = false;   /* v1.3.3 : 한 라운드 1회 제한 초기화 */
   state.reformedExhausted = false;       /* v1.0.3 : 새 판 — 토템 소진 상태 초기화 (restart/restartAtRound 전용) */
+  state.reformedSeen = {};
   resetDmgStats();          /* 새 게임 : 딜량 미터기 초기화 */
   state.runStartBest = loadBestRecord();   /* v1.2.8 : 신기록 판정 기준 스냅샷 */
   sel.tower = null; sel.spot = null;
@@ -9861,6 +9933,7 @@ function restartAtRound(r){
   soojinReset();            /* v1.3.1 : 초월자 손수진 강림 컷인 정리 */
   state.soojinPulledThisRound = false;   /* v1.3.3 : 한 라운드 1회 제한 초기화 */
   state.reformedExhausted = false;       /* v1.0.3 : 새 판 — 토템 소진 상태 초기화 (restart/restartAtRound 전용) */
+  state.reformedSeen = {};
   resetDmgStats();          /* 라운드 리셋 : 딜량 미터기 초기화 */
   state.runStartBest = loadBestRecord();   /* v1.2.8 : 신기록 판정 기준 스냅샷 */
   sel.tower = null; sel.spot = null;
@@ -9876,7 +9949,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261220-174000';
+var AUTOSAVE_BUILD = '20261220-200500';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
@@ -9909,7 +9982,8 @@ function saveAutoState(){
       spawnTimer: state.spawnTimer || 0,
       spawnQueue: state.spawnQueue || [],
       soojinPulledThisRound: !!state.soojinPulledThisRound,
-      reformedExhausted: !!state.reformedExhausted,   /* v1.0.3 : 토템 소진 상태 저장 */
+      reformedExhausted: !!state.reformedExhausted,
+      reformedSeen: state.reformedSeen || {},
       soojinLightUsed: !!state.soojinLightUsed,
       soojinRiseUsed: !!state.soojinRiseUsed,
       soojinBlessTimer: state.soojinBlessTimer || 0,
@@ -9920,7 +9994,8 @@ function saveAutoState(){
           type: tw.type, level: tw.level, spot: tw.spot, map: tw.map,
           invested: tw.invested, basePaid: tw.basePaid,
           transcendent: tw.transcendent || 0, uid: tw.uid || 0,
-          totemSpent: !!tw.totemSpent,   /* v1.0.3 : 소진된 토템 개별 상태 저장 */
+          totemSpent: !!tw.totemSpent,
+          reformedKind: tw.reformedKind || null,
           cd: tw.cd || 0, cdTotal: tw.cdTotal || 0
         };
       }),
@@ -9969,7 +10044,8 @@ function loadAutoState(){
     state.spawnTimer = snap.spawnTimer || 0;
     state.spawnQueue = Array.isArray(snap.spawnQueue) ? snap.spawnQueue : [];
     state.soojinPulledThisRound = !!snap.soojinPulledThisRound;
-    state.reformedExhausted = !!snap.reformedExhausted;   /* v1.0.3 : 토템 소진 상태 복원 */
+    state.reformedExhausted = !!snap.reformedExhausted;
+    state.reformedSeen = snap.reformedSeen || {};
     state.soojinLightUsed = !!snap.soojinLightUsed;
     state.soojinRiseUsed = !!snap.soojinRiseUsed;
     state.soojinBlessTimer = snap.soojinBlessTimer || 0;
@@ -9987,7 +10063,8 @@ function loadAutoState(){
           cd: st.cd || 0.15, cdTotal: st.cdTotal || 0,
           pop: 0, aim: -Math.PI/2, invested: st.invested || T.cost, basePaid: st.basePaid || T.cost,
           buff: 0, transcendent: st.transcendent || 0, uid: st.uid || (i+1),
-          totemSpent: (st.type === 'reformed') ? (!!st.totemSpent || !!state.reformedExhausted) : false   /* v1.0.3 */
+          reformedKind: st.reformedKind || (st.type === 'reformed' ? 'luck' : null),
+          totemSpent: (st.type === 'reformed' && (st.reformedKind || 'luck') === 'luck') ? (!!st.totemSpent || !!state.reformedExhausted) : false
         };
         sp.tower = tw;
         state.towers.push(tw);
@@ -10431,6 +10508,9 @@ window.__td = {
   exhaustReformedTotems: exhaustReformedTotems,
   REFORMED_SPENT_DESC: REFORMED_SPENT_DESC,
   REFORMED_SPENT_TAG: REFORMED_SPENT_TAG,
+    REFORMED_KINDS: REFORMED_KINDS,
+    remainingReformedKinds: remainingReformedKinds,
+    hasActiveReformedKind: hasActiveReformedKind,
   REFORMED_EXHAUST_MSG: REFORMED_EXHAUST_MSG,
   towerLinePool: towerLinePool,
   TRANSCEND: TRANSCEND,
