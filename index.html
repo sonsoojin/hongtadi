@@ -2234,7 +2234,7 @@ var TYPES = {
 };
 var ORDER = ['basic','manager','director','reformed','poison','shock','bomb','devilclaw','sniper','clone','gold','goblin','thanos','slacker','soojin'];
 /* 도감 표시 순서 : 폐급 → 기본 → 과장(진화) → 공장장(최종 진화) → 갱생(진화 토템 · v1.0.2) → 방귀독 → 충격파 → 스나이퍼 → 시즈 → 분신술 → 데빌클로 → 타노스 → 황금고블린 → 황금왕 → ???(v1.3.1 히든) */
-var CODEX_ORDER = ['slacker','basic','manager','director','reformed','poison','shock','sniper','bomb','clone','devilclaw','thanos','goblin','gold','soojin'];
+var CODEX_ORDER = ['basic','manager','director','poison','shock','sniper','bomb','slacker','reformed','clone','devilclaw','thanos','goblin','gold','soojin'];
 var SHOP  = ['basic','poison','shock','sniper','bomb'];      /* 상점에서 살 수 있는 타워 (가격순) — v1.2.8 : 과장·공장장은 진화로만 도달 */
 var LEGEND = ['clone','devilclaw','gold','goblin','thanos','slacker','soojin'];     /* 뽑기(getGachaCost() 골드)로만 획득 (v1.3.1 : soojin 0.5% 히든) */
 /* v1.3.0 : 시즈 4발째 '초대형 포탄' + 불장판 상수 */
@@ -9949,7 +9949,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261220-200500';
+var AUTOSAVE_BUILD = '20261220-201000';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
