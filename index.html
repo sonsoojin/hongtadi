@@ -2711,6 +2711,7 @@ function roundMaxLevel(round){
   var i = Math.max(0, Math.min(ROUND_MAX_LV.length-1, ((round || state.round) - 1)));
   return ROUND_MAX_LV[i];
 }
+/* v1.1.1 잠수함패치(20261220-215000) : g4 미세 재조정 — 1R 1.0885 · 2R 1.0475 · 3R 1.0430 (표기 ver1.1.1 유지) */
 var ROUNDS = [
   /* v1.2.4 : 1R 50웨이브 · 2R 80웨이브 · 3R 100웨이브 — 전 라운드 최대 Lv.8
      분신술 20% 뽑기 · 몹 골드 상향 · 확장 웨이브(50/80/100)를 함께 고려한 체력 곡선
@@ -2731,9 +2732,9 @@ var ROUNDS = [
   /* v1.1.1 : 매운맛 밸런스 튜닝 — g4(31W~ 성장률)만 상향 (1~30W 곡선 · hpBase · goldMul · countMul · 마릿수 표 유지)
      1R g4 1.060→1.076 (W50 +34.9%) · 2R g4 1.042→1.060 (W60 +67.2% · W80 +135.5%) · 3R g4 1.032→1.038 (W60 +19.0% · W80 +33.6% · W100 +50.0%)
      + FINAL_WAVE[0].bossHpMul 1.6→1.8 (1R W50) · BOSS_WAVE_HP 60/90 ×1.18 (대보스 톱니 보정) */
-  { id:1, name:'출근길 S코스',            startGold:60,  hpBase:46, g1:1.15, g2:1.186, g3:1.148, g4:1.0855, goldMul:1.55, countMul:1.15, newMul:1.00, gapMul:0.84, fastMul:1.00, tankMul:1.00 },
-  { id:2, name:'🏭 창원공장 베어링 라인',  startGold:150, hpBase:71, g1:1.15, g2:1.180, g3:1.112, g4:1.045, goldMul:2.10, countMul:1.20, newMul:1.00, gapMul:0.77, fastMul:1.15, tankMul:1.20 },
-  { id:3, name:'🏭 NSK 창원공장 출하장',   startGold:240, hpBase:65, g1:1.15, g2:1.190, g3:1.132, g4:1.0405, goldMul:2.15, countMul:1.20, newMul:0.80, gapMul:0.74, fastMul:1.30, tankMul:1.40 }
+  { id:1, name:'출근길 S코스',            startGold:60,  hpBase:46, g1:1.15, g2:1.186, g3:1.148, g4:1.0885, goldMul:1.55, countMul:1.15, newMul:1.00, gapMul:0.84, fastMul:1.00, tankMul:1.00 },
+  { id:2, name:'🏭 창원공장 베어링 라인',  startGold:150, hpBase:71, g1:1.15, g2:1.180, g3:1.112, g4:1.0475, goldMul:2.10, countMul:1.20, newMul:1.00, gapMul:0.77, fastMul:1.15, tankMul:1.20 },
+  { id:3, name:'🏭 NSK 창원공장 출하장',   startGold:240, hpBase:65, g1:1.15, g2:1.190, g3:1.132, g4:1.0430, goldMul:2.15, countMul:1.20, newMul:0.80, gapMul:0.74, fastMul:1.30, tankMul:1.40 }
 ];
 
 /* wave table : [normal, fast, tank, armor, dash, regen, swarm, bossFlag]
@@ -10055,7 +10056,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261220-203000';
+var AUTOSAVE_BUILD = '20261220-215000';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
