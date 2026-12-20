@@ -2095,7 +2095,7 @@ var SOOJIN = {
   buffRange: 130,           /* 오라 범위 */
   upDmg: 1.40,              /* Lv.1→8 공격력 배수 */
   upRate: 0.92,             /* Lv.1→8 공속(간격) 배수 */
-  gachaPct: 0.5,            /* 뽑기 확률 0.5% (꽝 38.0% → 37.5% 에서만 분리) */
+  gachaPct: 0.2,            /* 뽑기 확률 0.2% (꽝 38.0% → 37.8% 에서만 분리) */
   cutDur: 5.3,              /* 전용 컷인 총 길이(초) */
   cutPhase2: 2.6            /* 2단계 '내가 왔도다' 필기 모션 시작(초) */
 };
@@ -4018,7 +4018,8 @@ function gachaTypeFor(roll){
     /* v1.3.3 : 한 라운드 1회 제한 — 이번 라운드에 손수진이 나왔거나 필드에 있으면 soojin 0.5% 구간은 꽝(38.0%) 처리 */
     if(GACHA_TABLE[i].type === 'soojin' && soojinRoundLocked()) continue;
     var pct = GACHA_TABLE[i].pct;
-    if(totemN > 0 && (GACHA_TABLE[i].type === 'gold' || GACHA_TABLE[i].type === 'thanos' || GACHA_TABLE[i].type === 'soojin')) pct += totemN;
+    if(totemN > 0 && (GACHA_TABLE[i].type === 'gold' || GACHA_TABLE[i].type === 'thanos')) pct += totemN;
+    if(totemN > 0 && GACHA_TABLE[i].type === 'soojin') pct += totemN * 0.1;
     acc += pct;
     if(roll < acc / 100) return GACHA_TABLE[i].type;
   }
@@ -4149,7 +4150,7 @@ function tryGacha(sp){
   else if(gachaForce === 'thanos') roll = 0.02;
   else if(gachaForce === 'goblin') roll = 0.08;     /* 누적 4~9% 구간 */
   else if(gachaForce === 'slacker') roll = 0.50;    /* 누적 32~62% 구간 */
-  else if(gachaForce === 'soojin') roll = 0.622;    /* v1.3.1 : 누적 62.0~62.5% 구간 (0.5% 히든 초월자) */
+  else if(gachaForce === 'soojin') roll = 0.621;    /* v1.3.1 : 누적 62.0~62.2% 구간 (0.2% 히든 초월자) */
   else if(gachaForce === 'fail') roll = 1.5;        /* 합계 62.5% · 꽝 37.5% : 확률 밖(>1)으로 강제 실패 */
   else roll = Math.random();
 
@@ -9875,7 +9876,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261220-171500';
+var AUTOSAVE_BUILD = '20261220-173500';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
