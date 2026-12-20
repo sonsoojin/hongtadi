@@ -2214,7 +2214,7 @@ var TYPES = {
            snap:true, up:{ dmg:1, rate:1 } },
   /* 폐급 (뽑기 64%) : 기본보다 약하고 느리고 짧다. 팔면 15골드 회수 · v1.0.2 : Lv.8에서 ✨ 갱생한 홍승호로 진화 (3%) */
   slacker:{ key:'slacker', name:'폐급 홍승호', short:'폐급', tag:'폐급·월급루팡', cost:21, color:'#9aa7bb',
-           dmg:13, rate:0.62, range:74, desc:'기본보다 약하고 느리고 짧다 · 팔면 15골드 회수 · Lv.8에서 ✨ 갱생한 홍승호로 진화 (3%)',
+           dmg:13, rate:0.62, range:74, desc:'기본보다 약하고 느리고 짧다 · 팔면 15골드 회수 · Lv.8에서 ✨ 갱생한 홍승호로 진화 (10%)',
            up:{ dmg:1.22, rate:0.94 } },
   /* v1.0.2 : ✨ 갱생한 홍승호 (토템) — 폐급 홍승호 Lv.8에서 진화 (성공 3% · 500G). 공격·타겟팅·발사 모션 없음
      · 최대 5기 보유 · 필드 위 n기마다 뽑기 기운이 은근히 오른다 (내부 로직 · UI에 확률 숫자 비노출) */
@@ -2253,8 +2253,8 @@ var EVOLVE = {
              label:'⚡ 진화: 과장 홍승호 (50%)' },
   director:{ key:'director', from:'manager', to:'director', cost:3000, chance:0.10,
              label:'👑 최종 진화: 공장장 홍승호 (10%)' },
-  reformed:{ key:'reformed', from:'slacker', to:'reformed', cost:500, chance:0.03,
-             label:'✨ 갱생: 갱생한 홍승호 (3%)' }
+  reformed:{ key:'reformed', from:'slacker', to:'reformed', cost:500, chance:0.10,
+             label:'✨ 갱생: 갱생한 홍승호 (10%)' }
 };
 /* v1.0.2 : 갱생한 홍승호(토템) 최대 5기 보유 제한 + 필드 위 토템 수 */
 var REFORMED_MAX = 5;
@@ -8457,7 +8457,7 @@ function towerUpHint(key){
   if(key === 'goblin')    return '업글 없음 · 팔면 0~999G (빠찡꼬)';
   if(key === 'soojin')    return '업글: 공격 +40% · 공속 +8% · 사거리↑ (Lv.1~8) · Lv.8 🔥 초월 (무한) · 판매 불가';
   if(key === 'reformed')  return '토템 · 공격 없음 · 최대 5기 보유 가능';   /* v1.0.2 : 확률 숫자 비노출 */
-  if(key === 'slacker')   return '업글: 공격 +22% (비추 · 팔면 15G) · Lv.8 ✨ 갱생한 홍승호로 진화 (3%) 또는 🔥 초월';
+  if(key === 'slacker')   return '업글: 공격 +22% (비추 · 팔면 15G) · Lv.8 ✨ 갱생한 홍승호로 진화 (10%) 또는 🔥 초월';
   return '업글: 공격 +22% (비추 · 팔면 15G) · Lv.8 🔥 초월';
 }
 /* v1.2.9 : 초월 강화 다음 단계 안내 (전 타워 공용 · 타노스는 쿨감/자폭률) */
@@ -9039,7 +9039,7 @@ function openTowerSheet(tw){
           : '<div><span>공격력</span><b>' + Math.round(st.dmg) + '</b></div><div><span>공속</span><b>' + (st.rate >= 2 ? st.rate.toFixed(0) + '초' : (1/st.rate).toFixed(1) + '회/초') + '</b></div><div><span>사거리</span><b>' + Math.round(st.range) + '</b></div>')) +
     '</div>' +
     ((tw.type === 'slacker')
-      ? '<p class="thdesc">기본 홍승호보다 <b style="color:#ffb3c0">초당딜 45% 낮음</b> · 사거리 짧음 · 공속 느림<br>팔면 <b style="color:#ffe28a">15골드</b> 돌려받고 자리를 비울 수 있다 ㅋ<br>Lv.8에서 ✨ 갱생한 홍승호로 진화 (3%)</p>'
+      ? '<p class="thdesc">기본 홍승호보다 <b style="color:#ffb3c0">초당딜 45% 낮음</b> · 사거리 짧음 · 공속 느림<br>팔면 <b style="color:#ffe28a">15골드</b> 돌려받고 자리를 비울 수 있다 ㅋ<br>Lv.8에서 ✨ 갱생한 홍승호로 진화 (10%)</p>'
       : (tw.type === 'soojin'
         ? '<p class="thdesc" style="margin-bottom:8px;color:#d9ccff">100일에 한 번 깨어나는 절대 신 — 세상에 존재하지 않던 초월자.</p>'
         : (tw.type === 'reformed'
@@ -9876,7 +9876,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261220-173500';
+var AUTOSAVE_BUILD = '20261220-174000';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
