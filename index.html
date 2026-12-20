@@ -2219,7 +2219,7 @@ var TYPES = {
   /* v1.0.2 : ✨ 갱생한 홍승호 (토템) — 폐급 홍승호 Lv.8에서 진화 (성공 3% · 500G). 공격·타겟팅·발사 모션 없음
      · 최대 5기 보유 · 필드 위 n기마다 뽑기 기운이 은근히 오른다 (내부 로직 · UI에 확률 숫자 비노출) */
   reformed:{ key:'reformed', name:'갱생한 홍승호', short:'갱생', tag:'토템·기운', cost:500, color:'#ffd966',
-           dmg:0, rate:999, range:0, desc:'폐급에서 정신 차리고 거듭난 홍승호. 어떤 기운을 품고 깨어날지는 직접 각성시켜 보기 전까지 아무도 모른다… (한 판 최대 5종 · 전 맵 적용)',
+           dmg:0, rate:999, range:0, desc:'폐급에서 정신 차리고 거듭난 홍승호. 어떤 기운을 품고 깨어날지는 직접 각성시켜 보기 전까지 아무도 모른다…',
            up:{ dmg:1, rate:1 } },
   /* v1.3.1 : 🌌 초월자 손수진 (0.5% 히든 초월자) — 5연쇄 우주 광선 + 적 현재 체력 2% 비례 추가 피해
      · 주변 아군 초월 오라 공속 +60% / 공격력 +35% · 판매 불가 · Lv.8 이후 무한 초월 강화 가능
@@ -9949,7 +9949,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261220-201000';
+var AUTOSAVE_BUILD = '20261220-201500';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
