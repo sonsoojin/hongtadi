@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e1a">
-<title>🔥 홍타디 ver1.1.1</title>
+<title>🔥 홍타디 ver1.1.2</title>
 <style>
 :root{
   --bg:#0a0e1a;
@@ -1472,13 +1472,13 @@ body{
 <body>
 <div id="bootLoader" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 38%,#142342,#070c18 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#eaf2ff;font-family:Pretendard,-apple-system,sans-serif;transition:opacity .28s ease;">
   <div style="width:44px;height:44px;border-radius:50%;border:3px solid rgba(56,232,255,.18);border-top-color:#38e8ff;animation:blSpin .85s linear infinite;"></div>
-  <div style="font-size:20px;font-weight:900;letter-spacing:-.02em;color:#fff;">홍타디 <span style="color:#ffd86b;font-size:13px;font-weight:700;">ver1.1.1</span></div>
+  <div style="font-size:20px;font-weight:900;letter-spacing:-.02em;color:#fff;">홍타디 <span style="color:#ffd86b;font-size:13px;font-weight:700;">ver1.1.2</span></div>
   <div style="font-size:12.5px;color:#9cb4d8;">전장 불러오는 중...</div>
   <style>@keyframes blSpin{to{transform:rotate(360deg)}}</style>
 </div>
 <div class="app">
   <header class="topbar">
-    <div class="brand">🏰<span>홍타디</span><em class="ver">ver1.1.1</em></div>
+    <div class="brand">🏰<span>홍타디</span><em class="ver">ver1.1.2</em></div>
     <div class="spacer"></div>
     <div class="stat life"><i>❤</i><b id="life">20</b></div>
     <div class="stat gold"><i style="display:inline-flex;align-items:center;"><svg width="13" height="13" viewBox="0 0 20 20" aria-hidden="true"><defs><radialGradient id="gc" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff6a8"/><stop offset="55%" stop-color="#ffd23f"/><stop offset="100%" stop-color="#d97706"/></radialGradient></defs><circle cx="10" cy="10" r="9" fill="url(#gc)" stroke="#fef08a" stroke-width="1.2"/><circle cx="10" cy="10" r="6" fill="none" stroke="#b45309" stroke-width="1" stroke-opacity=".55"/></svg></i><b id="gold">0</b></div>
@@ -1532,11 +1532,12 @@ body{
       <span class="zzz z1">z</span><span class="zzz z2">z</span><span class="zzz z3">z</span>
     </div>
     <h1>홍승호 타워디펜스</h1>
-    <div class="verline"><b>v1.1.1</b> · 뽑기 · 진화 · 전술 디펜스</div>
+    <div class="verline"><b>v1.1.2</b> · 뽑기 · 진화 · 전술 디펜스</div>
     <div class="bestline" id="startBest">🏆 최고 기록 <b>—</b></div>
     <div class="rankboard" id="startRanks"><div class="rk-top"><b>🏆 TOP 5 랭킹</b><span class="rk-src">로컬</span></div><div class="rk-row rk-head"><span class="rk-no">#</span><span class="rk-nn">닉네임</span><span class="rk-r">R라운드</span><span class="rk-w">W웨이브</span></div><div class="rk-row rk-empty" data-rank="1"><span class="rk-no">1</span><span class="rk-nn">—</span><span class="rk-r">—</span><span class="rk-w">—</span></div></div>
     <p>홍승호의 <b style="color:#8fe8ff">아이스 아메리카노</b>를 사수하라!<br>커피를 노리는 도둑 떼를 막아라.</p>
     <button class="primary" id="btnStart">전장 열기</button>
+    <button class="ghost" id="btnContinue" hidden>이어하기</button>
   </div>
 </div>
 
@@ -1569,7 +1570,7 @@ body{
     <span class="kc-bub b3" style="left:17%;top:47%">메시아시여~!!</span>
     <span class="kc-bub b4" style="left:84%;top:45%">갓승호 강림!!</span>
     <span class="kc-bub b5" style="left:29%;top:70%">지구를 구원하소서!!</span>
-    <span class="kc-bub b6" id="kcBubProb" style="left:71%;top:68%">1% 기적!!</span>
+    <span class="kc-bub b6" id="kcBubProb" style="left:71%;top:68%">0.5% 기적!!</span>
   </div>
   <span class="kc-spark" style="left:31%;top:33%;width:16px;height:16px;animation-delay:.12s"></span>
   <span class="kc-spark" style="left:69%;top:30%;width:12px;height:12px;animation-delay:.2s"></span>
@@ -1578,7 +1579,7 @@ body{
   <span class="kc-spark" style="left:46%;top:22%;width:10px;height:10px;animation-delay:.34s"></span>
   <span class="kc-spark" style="left:57%;top:78%;width:13px;height:13px;animation-delay:.24s"></span>
   <div class="kc-flash"></div>
-  <div class="kc-title"><b id="kcTitleProb">1%</b> 전설 강림</div>
+  <div class="kc-title"><b id="kcTitleProb">0.5%</b> 전설 강림</div>
   <div class="kc-name">황 금 왕 홍 승 호</div>
   </div>
 </div>
@@ -2311,13 +2312,13 @@ var TYPES = {
   thanos:{ key:'thanos', name:'홍타노스', short:'타노스', tag:'에픽·핑거 스냅', cost:165, color:'#c084fc',
            dmg:0, rate:60, range:0, desc:'전 적 현재 체력 50% 삭제',
            snap:true, up:{ dmg:1, rate:1 } },
-  /* 폐급 (뽑기 64%) : 기본보다 약하고 느리고 짧다. 팔면 15골드 회수 · v1.0.2 : Lv.8에서 ✨ 갱생한 홍승호로 진화 (3%) */
+  /* 폐급 : 기본보다 약하고 느리고 짧다. 팔면 15골드 회수 · v1.0.2 : Lv.8에서 ✨ 갱생한 홍승호로 진화 (5% · 1,000G · 실패 시 50% 폭발 소멸) */
   slacker:{ key:'slacker', name:'폐급 홍승호', short:'폐급', tag:'폐급·월급루팡', cost:21, color:'#9aa7bb',
-           dmg:13, rate:0.62, range:74, desc:'기본보다 약하고 느리고 짧다 · 팔면 15골드 회수 · Lv.8에서 ✨ 갱생한 홍승호로 진화 (5%)',
+           dmg:13, rate:0.62, range:74, desc:'기본보다 약하고 느리고 짧다 · 팔면 15골드 회수 · Lv.8에서 ✨ 갱생한 홍승호로 진화 5% · 1,000G · 실패 시 50% 폭발 소멸',
            up:{ dmg:1.22, rate:0.94 } },
-  /* v1.0.2 : ✨ 갱생한 홍승호 (토템) — 폐급 홍승호 Lv.8에서 진화 (성공 3% · 500G). 공격·타겟팅·발사 모션 없음
+  /* v1.0.2 : ✨ 갱생한 홍승호 (토템) — 폐급 홍승호 Lv.8에서 진화 (성공 5% · 1,000G · 실패 시 50% 폭발 소멸). 공격·타겟팅·발사 모션 없음
      · 최대 5기 보유 · 필드 위 n기마다 뽑기 기운이 은근히 오른다 (내부 로직 · UI에 확률 숫자 비노출) */
-  reformed:{ key:'reformed', name:'갱생한 홍승호', short:'갱생', tag:'토템·기운', cost:500, color:'#ffd966',
+  reformed:{ key:'reformed', name:'갱생한 홍승호', short:'갱생', tag:'토템·기운', cost:1000, color:'#ffd966',
            dmg:0, rate:999, range:0, desc:'폐급에서 정신 차리고 거듭난 홍승호. 어떤 기운을 품고 깨어날지는 직접 각성시켜 보기 전까지 아무도 모른다…',
            up:{ dmg:1, rate:1 } },
   /* v1.3.1 : 🌌 초월자 손수진 (0.5% 히든 초월자) — 5연쇄 우주 광선 + 적 현재 체력 2% 비례 추가 피해
@@ -2345,15 +2346,16 @@ var FIRE_TICK = 0.5;         /* 불장판 화상 도트 정산 간격(초) */
    v1.0.1 : 1차 진화 1,000G(성공 50%) · 최종 진화 3,000G(성공 10%) — 진화 직후 업글은 진화 비용(1,000G / 3,000G)에서 시작
    1차 진화 : 기본 홍승호 Lv.8 → ⚡ 과장 홍승호 (성공 50% · 1,000G) — 실패 시 타워 소멸
    2차 진화 : 과장 홍승호 Lv.8 → 👑 공장장 홍승호 (성공 10% · 3,000G) — 실패 시 타워 소멸
-   v1.0.2 : 폐급 홍승호 Lv.8 → ✨ 갱생한 홍승호 (성공 3% · 500G) — 토템 · 최대 5기 보유 · 업그레이드·초월 불가
+   v1.0.2 : 폐급 홍승호 Lv.8 → ✨ 갱생한 홍승호 — 토템 · 최대 5기 보유 · 업그레이드·초월 불가
+   2026-12-29 : 갱생 성공 5% · 1,000G · 실패 시 destroyChance 50% 확률로 폭발 소멸, 나머지 50%는 폐급 Lv.8로 생존 (실패해도 골드는 소모). destroyChance 미지정 진화는 실패 시 100% 소멸
    초월 강화 : Lv.8 이후 🔥 초월 강화 (+1, +2, …) — 공격력 ×1.25 · 연사 소폭 증가 무한 누적 (비용 = 해당 타워 Lv.7→8 업글 비용 × 1.35^회차) */
 var EVOLVE = {
   manager: { key:'manager', from:'basic', to:'manager', cost:1000, chance:0.50,
              label:'⚡ 진화: 과장 홍승호 (50%)' },
   director:{ key:'director', from:'manager', to:'director', cost:3000, chance:0.10,
              label:'👑 최종 진화: 공장장 홍승호 (10%)' },
-  reformed:{ key:'reformed', from:'slacker', to:'reformed', cost:500, chance:0.05,
-             label:'✨ 갱생: 갱생한 홍승호 (5%)' }
+  reformed:{ key:'reformed', from:'slacker', to:'reformed', cost:1000, chance:0.05, destroyChance:0.5,
+             label:'✨ 갱생: 갱생한 홍승호 5%' }
 };
 /* v1.0.2 : 갱생한 홍승호(토템) 최대 5기 보유 제한 + 필드 위 토템 수 */
 var REFORMED_MAX = 5;
@@ -2457,7 +2459,7 @@ function resolveGachaText(s, cost){
   return String(s).split('{cost}').join(String(c));
 }
 var GACHA_TABLE = [
-  { type:'gold',      pct:1,   label:'전설' },            /* 전설 황금왕 홍승호 — 1% (v1.3.1 변경 없음) */
+  { type:'gold',      pct:0.5, label:'전설' },            /* 전설 황금왕 홍승호 — 0.5% (2026-12-29 잠수함 패치 · 줄어든 0.5%p는 꽝으로 이동) */
   { type:'thanos',    pct:3,   label:'에픽 타노스' },      /* 홍타노스 — 3% 유지 */
   { type:'goblin',    pct:5,   label:'잭팟 황금고블린' },  /* 황금고블린 홍승호 — 5% 유지 */
   { type:'clone',     pct:20,  label:'에픽 분신술' },      /* 분신술 홍승호 — 20% 유지 */
@@ -2477,7 +2479,7 @@ function gachaTotalWinPct(){
   return sum;
 }
 function gachaFailPct(){ return gachaPctNum(100 - gachaTotalWinPct()); }
-var GACHA_WIN = gachaTotalWinPct() / 100;   /* 타워 소환 합계 확률 (v1.3.1 : 0.625 — soojin 0.5% 추가, 꽝 37.5%) */
+var GACHA_WIN = gachaTotalWinPct() / 100;   /* 타워 소환 합계 확률 (2026-12-29 : 61.7% — 황금왕 0.5%, 꽝 38.3%) */
 /* 도감·배치 시트 한 줄 확률 안내 (표시 순서는 기존과 동일) */
 var GACHA_ODDS_LABELS = [
   ['soojin','???', 'color:#4dff91;text-shadow:0 0 8px rgba(77,255,145,.75);font-weight:900'],
@@ -3964,7 +3966,7 @@ function evolveOptionFor(tw){
   if(!tw || (tw.level || 1) < roundMaxLevel()) return null;
   if(tw.type === 'basic') return EVOLVE.manager;
   if(tw.type === 'manager') return EVOLVE.director;
-  if(tw.type === 'slacker') return EVOLVE.reformed;   /* v1.0.2 : 폐급 홍승호 Lv.8 → 갱생한 홍승호 (3% · 500G) */
+  if(tw.type === 'slacker') return EVOLVE.reformed;   /* v1.0.2 : 폐급 홍승호 Lv.8 → 갱생한 홍승호 (5% · 1,000G · 실패 시 50% 폭발 소멸) */
   return null;
 }
 function tryEvolve(tw){
@@ -3980,16 +3982,28 @@ function tryEvolve(tw){
   else if(evolveForce === false || evolveForce === 'fail') success = false;
   else success = Math.random() < ev.chance;
   if(!success){
-    /* v1.3.3 : 진화 실패 시 비명 대사 + 폭발 이펙트와 함께 타워 즉시 소멸 */
+    /* 2026-12-29 : 실패 시 destroyChance 확률로 폭발 소멸, 나머지는 타워 생존 (미지정 = 100% 소멸)
+       갱생 = 5% 성공 / 47.5% 생존 실패 / 47.5% 폭발 소멸 · 실패해도 골드는 이미 소모 */
+    var dch = (typeof ev.destroyChance === 'number') ? ev.destroyChance : 1;
+    var boom = (dch >= 1) || (Math.random() < dch);
+    var evName = (ev.to === 'director') ? '최종 진화' : (ev.to === 'reformed' ? '갱생' : '진화');
+    if(!boom){
+      /* 생존 : 폭발 없이 지직 스파크 + 가벼운 회색 연기만 — 폐급 Lv.8 그대로 유지 */
+      towerEvoSurviveFx(tw);
+      state.numbers.push({ x:tw.x, y:tw.y-24, txt:'실패! 다행히 생존', color:'#dbe3ee', size:12, life:2.0, max:2.0, vy:-16 });
+      toast('💨 갱생 실패… 다행히 생존! 폐급 Lv.8 유지', 2200);
+      sfx.tap();
+      syncUI(true);
+      return 'fail-survive';
+    }
+    /* 폭발 소멸 : 고장 지직(0.24초) → 펑! 충격파·불꽃·파편·연기 + 화면 흔들림 */
     var failLines = (ev.to === 'director')
       ? ['공장장 승진 실패… 퇴사합니다…', '이 회사 못 다니겠다 ㅠㅠ', '진급 누락이라니… 사표 냅니다…']
       : (ev.to === 'reformed'
-        ? ['갱생에 실패하다니… 다시 폐급으로…', '마음이 아직 갱생이 안 됐나 봅니다…', '갱생 불가 판정… 퇴사합니다…']
+        ? ['갱생 실패… 펑 하고 터져버렸습니다…', '갱생 불가 판정… 폭발 퇴사합니다…', '진화의 힘을 못 버티고 펑 터졌습니다…']
         : ['진급에 실패하다니… 사직서 냅니다…', '과장도 못 달고 가네…', '만년 대리로 사라집니다…']);
     var fl = failLines[Math.floor(Math.random() * failLines.length)];
-    state.effects.push({ kind:'ring', x:tw.x, y:tw.y+4, r0:4, r1:68, life:0.65, max:0.65, color:'#ff4d6d', lw:3.5 });
-    burst(tw.x, tw.y, '#ff4d6d', 24);
-    burst(tw.x, tw.y, '#94a3b8', 14);
+    towerEvoExplodeFx(tw);
     state.numbers.push({ x:tw.x, y:tw.y-24, txt:fl, color:'#ffb3c0', size:12, life:2.1, max:2.1, vy:-18 });
     var fsp = state.spots[tw.spot];
     if(fsp) fsp.tower = null;
@@ -3999,9 +4013,8 @@ function tryEvolve(tw){
     for(var fbi=state.bubbles.length-1;fbi>=0;fbi--) if(state.bubbles[fbi].owner === tw) state.bubbles.splice(fbi,1);
     if(sel.tower === tw){ sel.tower = null; closeSheet(); }
     rebuildBuffs();
-    toast('💥 진급 실패! ' + TYPES[tw.type].name + '이(가) 퇴사하고 사라졌습니다…', 3200);
-    banner('💥 ' + (ev.to === 'director' ? '최종 진화' : (ev.to === 'reformed' ? '갱생' : '진화')) + ' 실패… 타워가 소멸했습니다!');
-    state.shake = Math.min(1, state.shake + 0.75);
+    banner('💥 ' + evName + ' 실패… 타워가 폭발 소멸했습니다!');
+    toast('💥 펑! ' + evName + ' 실패 — 타워 폭발 소멸!', 2600);
     flashScreen('fail');
     sfx.fail();
     syncUI(true);
@@ -6002,6 +6015,46 @@ function burst(x,y,color,n){
     state.projs.push({ kind:'spark', x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
                        life:rand(0.25,0.55), max:0.55, color:color, size:rand(1.2,2.6) });
   }
+}
+
+/* 2026-12-29 : 진화 실패 폭발 연출 — 고장 지직 0.24초 → 펑! 불꽃·충격파·파편·검은 연기
+   전부 Canvas2D 도형 · shadowBlur/backdrop-filter 없음 · 프레임당 계산만 (60fps 안전) */
+function towerEvoExplodeFx(tw){
+  if(!tw) return;
+  var x = tw.x, y = tw.y;
+  var seed = rand(0, PI2);
+  var bits = [];
+  for(var bi=0; bi<13; bi++){
+    var ba = seed + bi * (PI2 / 13) + rand(-0.22, 0.22);
+    bits.push({ a:ba, sp:rand(70, 165), sz:rand(2.4, 4.8), rot:rand(0, PI2), spin:rand(-10, 10),
+                kind:(bi % 3 === 0) ? 'gear' : 'chunk',
+                col:(bi % 3 === 0) ? '#9aa3b2' : ((bi % 3 === 1) ? '#6f7785' : '#c2c8d2') });
+  }
+  var smoke = [];
+  for(var mi=0; mi<10; mi++){
+    smoke.push({ a:seed + mi * (PI2 / 10) + rand(-0.35, 0.35), sp:rand(14, 40), r:rand(10, 16),
+                 rise:rand(-20, -6), delay:rand(0.02, 0.14), life:rand(0.55, 0.85) });
+  }
+  var sparks = [];
+  for(var pi=0; pi<14; pi++){
+    sparks.push({ a:rand(0, PI2), sp:rand(80, 200), len:rand(4, 10), w:rand(1.0, 2.2), col:(pi % 2) ? '#ffd166' : '#ff7a2b' });
+  }
+  state.effects.push({ kind:'evoboom', x:x, y:y, towerType:tw.type, seed:seed, bits:bits, smoke:smoke, sparks:sparks, life:1.05, max:1.05 });
+  burst(x, y, '#ffd166', 16);
+  burst(x, y, '#ff6b3d', 10);
+  burst(x, y, '#8a93a3', 6);
+  state.shake = Math.min(1, state.shake + 0.72);
+}
+/* 2026-12-29 : 갱생 실패 생존 연출 — 지직 스파크 + 가벼운 회색 연기만 (폭발·화면 흔들림 없음) */
+function towerEvoSurviveFx(tw){
+  if(!tw) return;
+  var seed = rand(0, PI2);
+  var smoke = [];
+  for(var mi=0; mi<6; mi++){
+    smoke.push({ a:seed + mi * 1.0472 + rand(-0.3, 0.3), sp:rand(9, 22), r:rand(7, 11),
+                 rise:rand(-18, -9), delay:rand(0.0, 0.08), life:rand(0.50, 0.75) });
+  }
+  state.effects.push({ kind:'evosurvive', x:tw.x, y:tw.y, towerType:tw.type, seed:seed, smoke:smoke, life:0.80, max:0.80 });
 }
 
 /* ================= update ================= */
@@ -8241,6 +8294,173 @@ function drawEffects(){
       ctx.moveTo(fx.x - Math.cos(ang)*sl*0.7, fx.y - Math.sin(ang)*sl*0.7 + 3);
       ctx.lineTo(fx.x + Math.cos(ang)*sl*0.7, fx.y + Math.sin(ang)*sl*0.7 + 3);
       ctx.stroke();
+    } else if(fx.kind === 'evoboom'){
+      /* 2026-12-29 : 진화 실패 폭발 — 고장 지직(0.24초) → 펑! 불꽃·충격파·스파크·톱니 파편·검은 연기 (Canvas2D) */
+      var ep = 1 - k;
+      if(ep < 0.23){
+        /* 1) 고장 지직 : 타워 잔상이 짧게 떨며 붉게/노랗게 깜빡임 */
+        var gl = Math.max(0, ep / 0.23);
+        var gjx = Math.sin(state.time * 91 + fx.seed) * (2.6 - gl * 0.8);
+        var gjy = Math.cos(state.time * 77 + fx.seed * 1.7) * (2.0 - gl * 0.6);
+        var gon = (Math.floor(state.time * 34 + fx.seed) % 2) === 0;
+        ctx.save();
+        ctx.translate(fx.x + gjx, fx.y + gjy);
+        ctx.globalAlpha = gon ? 0.60 : 0.28;
+        ctx.fillStyle = gon ? '#fff176' : '#ff3b30';
+        ctx.beginPath(); ctx.arc(0, -10, 27 - gl * 3, 0, PI2); ctx.fill();
+        var gart = fx.towerType ? towerSpriteFor(fx.towerType) : null;
+        if(gart){
+          var ghh = 56 * (1 + gl * 0.08), gww = ghh * SPR_ASPECT, gty = 12 - ghh * SPR_FEET, gsc = ghh / gart.ih;
+          ctx.globalAlpha = gon ? 0.95 : 0.40;
+          ctx.drawImage(gart.c, -gww/2 - gart.pad*gsc, gty - gart.pad*gsc, gart.c.width*gsc, gart.c.height*gsc);
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = gon ? 0.55 : 0.34;
+        ctx.fillStyle = gon ? '#ffb300' : '#ff2a1a';
+        ctx.beginPath(); ctx.arc(0, -12, 20, 0, PI2); ctx.fill();
+        ctx.restore();
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = gon ? '#fff59d' : '#ffb300';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        for(var gz=0; gz<3; gz++){
+          var gza = fx.seed + gz * 2.09 + state.time * 21;
+          var gzl = 21 + gz * 5;
+          ctx.beginPath();
+          ctx.moveTo(fx.x + Math.cos(gza) * 9, fx.y - 8 + Math.sin(gza) * 9);
+          ctx.lineTo(fx.x + Math.cos(gza) * gzl * 0.55 - Math.sin(gza) * 4, fx.y - 8 + Math.sin(gza) * gzl * 0.55 + Math.cos(gza) * 4);
+          ctx.lineTo(fx.x + Math.cos(gza + 0.2) * gzl, fx.y - 8 + Math.sin(gza + 0.2) * gzl * 0.8);
+          ctx.stroke();
+        }
+      }
+      /* 2) 펑! 폭발 : ep 0.20(0.21초)부터 0.80초 진행 */
+      var eq = clamp((ep - 0.20) / 0.80, 0, 1);
+      if(ep >= 0.20 && eq < 1){
+        var ex = fx.x, ey = fx.y - 4;
+        if(eq < 0.55){
+          var fq = eq / 0.55;
+          var efr = 16 + 46 * fq;
+          ctx.globalAlpha = (1 - fq) * 0.55;
+          ctx.fillStyle = '#ff3d1f';
+          ctx.beginPath(); ctx.arc(ex, ey, efr, 0, PI2); ctx.fill();
+          ctx.globalAlpha = (1 - fq) * 0.80;
+          ctx.fillStyle = '#ff9a1f';
+          ctx.beginPath(); ctx.arc(ex, ey, efr * 0.68, 0, PI2); ctx.fill();
+          ctx.globalAlpha = (1 - fq) * 0.95;
+          ctx.fillStyle = '#ffe9a8';
+          ctx.beginPath(); ctx.arc(ex, ey, efr * 0.40, 0, PI2); ctx.fill();
+          if(eq < 0.18){
+            ctx.globalAlpha = 1 - eq / 0.18;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(ex, ey, 15 + 10 * (eq / 0.18), 0, PI2); ctx.fill();
+          }
+        }
+        if(eq < 0.62){
+          var rq1 = eq / 0.62, rr1 = 8 + 88 * (1 - Math.pow(1 - rq1, 2.2));
+          ctx.globalAlpha = (1 - rq1) * 0.9;
+          ctx.strokeStyle = '#ffe28a';
+          ctx.lineWidth = 4.6 * (1 - rq1) + 0.8;
+          ctx.beginPath(); ctx.arc(ex, ey + 4, rr1, 0, PI2); ctx.stroke();
+        }
+        if(eq < 0.80){
+          var rq2 = eq / 0.80, rr2 = 6 + 62 * (1 - Math.pow(1 - rq2, 2.6));
+          ctx.globalAlpha = (1 - rq2) * 0.8;
+          ctx.strokeStyle = '#ff5c3a';
+          ctx.lineWidth = 3.2 * (1 - rq2) + 0.6;
+          ctx.beginPath(); ctx.arc(ex, ey + 4, rr2, 0, PI2); ctx.stroke();
+        }
+        ctx.lineCap = 'round';
+        var sq2 = clamp(eq / 0.75, 0, 1);
+        if(sq2 < 1){
+          for(var es=0; es<fx.sparks.length; es++){
+            var sk2 = fx.sparks[es];
+            var sd0 = sk2.sp * sq2 * 0.42;
+            var sd1 = sd0 + sk2.len * (1 - sq2 * 0.6);
+            ctx.globalAlpha = clamp((1 - sq2) * 1.1, 0, 1);
+            ctx.strokeStyle = sk2.col;
+            ctx.lineWidth = sk2.w * (1 - sq2 * 0.5) + 0.4;
+            ctx.beginPath();
+            ctx.moveTo(ex + Math.cos(sk2.a) * sd0, ey + Math.sin(sk2.a) * sd0 - sq2 * sq2 * 6);
+            ctx.lineTo(ex + Math.cos(sk2.a) * sd1, ey + Math.sin(sk2.a) * sd1 - sq2 * sq2 * 6);
+            ctx.stroke();
+          }
+        }
+        var ebq = clamp(eq / 0.90, 0, 1);
+        if(ebq < 1){
+          for(var eb=0; eb<fx.bits.length; eb++){
+            var bt = fx.bits[eb];
+            var bd = bt.sp * ebq * 0.62;
+            var bx = ex + Math.cos(bt.a) * bd;
+            var by = ey + Math.sin(bt.a) * bd * 0.82 + 36 * ebq * ebq;
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(bt.rot + bt.spin * ebq);
+            ctx.globalAlpha = clamp((1 - ebq) * 1.8, 0, 1);
+            ctx.fillStyle = bt.col;
+            if(bt.kind === 'gear'){
+              ctx.beginPath(); ctx.arc(0, 0, bt.sz, 0, PI2); ctx.fill();
+              ctx.fillRect(-bt.sz * 1.45, -bt.sz * 0.42, bt.sz * 2.9, bt.sz * 0.84);
+              ctx.fillRect(-bt.sz * 0.42, -bt.sz * 1.45, bt.sz * 0.84, bt.sz * 2.9);
+              ctx.fillStyle = '#3b4250';
+              ctx.beginPath(); ctx.arc(0, 0, bt.sz * 0.38, 0, PI2); ctx.fill();
+            } else {
+              ctx.fillRect(-bt.sz, -bt.sz * 0.72, bt.sz * 2, bt.sz * 1.44);
+            }
+            ctx.restore();
+          }
+        }
+        for(var em=0; em<fx.smoke.length; em++){
+          var sm = fx.smoke[em];
+          var eage = (ep - 0.20 - sm.delay) / sm.life;
+          if(eage <= 0 || eage >= 1) continue;
+          var smx = ex + Math.cos(sm.a) * sm.sp * eage * 1.6;
+          var smy = ey + Math.sin(sm.a) * sm.sp * eage * 0.9 + sm.rise * eage * 1.7;
+          var smr = sm.r * (0.55 + eage * 1.45);
+          var smA = Math.min(1, (1 - eage) * 1.7) * 0.72;
+          ctx.globalAlpha = smA;
+          ctx.fillStyle = (em % 2) ? '#353a45' : '#474d5a';
+          ctx.beginPath(); ctx.arc(smx, smy, smr, 0, PI2); ctx.fill();
+          ctx.globalAlpha = smA * 0.55;
+          ctx.fillStyle = (em % 2) ? '#5a6170' : '#6f7787';
+          ctx.beginPath(); ctx.arc(smx - smr * 0.22, smy - smr * 0.28, smr * 0.58, 0, PI2); ctx.fill();
+        }
+      }
+    } else if(fx.kind === 'evosurvive'){
+      /* 2026-12-29 : 갱생 실패 생존 — 지직 스파크 + 가벼운 회색 연기 (폭발·화면 흔들림 없음) */
+      var sp3 = 1 - k;
+      if(sp3 < 0.24){
+        var sgl = sp3 / 0.24;
+        var sgon = (Math.floor(state.time * 30 + fx.seed) % 2) === 0;
+        ctx.save();
+        ctx.globalAlpha = sgon ? 0.42 : 0.18;
+        ctx.fillStyle = sgon ? '#dbe6f2' : '#ffb347';
+        ctx.beginPath(); ctx.arc(fx.x, fx.y - 10, 25 - sgl * 4, 0, PI2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = sgon ? '#ffe9a8' : '#cbd5e1';
+        ctx.globalAlpha = 0.85;
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = 'round';
+        for(var sz1=0; sz1<3; sz1++){
+          var sza = fx.seed + sz1 * 2.2 - state.time * 13;
+          var szl = 15 + sz1 * 4;
+          ctx.beginPath();
+          ctx.moveTo(fx.x + Math.cos(sza) * 8, fx.y - 8 + Math.sin(sza) * 8);
+          ctx.lineTo(fx.x + Math.cos(sza) * szl * 0.55 - Math.sin(sza) * 3, fx.y - 8 + Math.sin(sza) * szl * 0.55 + Math.cos(sza) * 3);
+          ctx.lineTo(fx.x + Math.cos(sza + 0.25) * szl, fx.y - 8 + Math.sin(sza + 0.25) * szl * 0.75);
+          ctx.stroke();
+        }
+      }
+      for(var ms2=0; ms2<fx.smoke.length; ms2++){
+        var sm2 = fx.smoke[ms2];
+        var ag2 = (sp3 - 0.10 - sm2.delay) / sm2.life;
+        if(ag2 <= 0 || ag2 >= 1) continue;
+        var mx2 = fx.x + Math.cos(sm2.a) * sm2.sp * ag2 * 1.3;
+        var my2 = fx.y - 8 + Math.sin(sm2.a) * sm2.sp * ag2 * 0.55 + sm2.rise * ag2 * 1.3;
+        var mr2 = sm2.r * (0.6 + ag2 * 1.35);
+        ctx.globalAlpha = Math.min(1, (1 - ag2) * 1.8) * 0.62;
+        ctx.fillStyle = (ms2 % 2) ? '#7b8492' : '#98a1af';
+        ctx.beginPath(); ctx.arc(mx2, my2, mr2, 0, PI2); ctx.fill();
+      }
     } else if(fx.kind === 'fireball'){
       /* 폭탄 불덩이 : 주황 → 노랑 → 흰 심지로 겹치는 열구 (Canvas2D) */
       var fr = fx.r * (0.42 + 0.58*(1-k));
@@ -8629,7 +8849,7 @@ function towerUpHint(key){
   if(key === 'goblin')    return '업글 없음 · 팔면 0~999G (빠찡꼬)';
   if(key === 'soojin')    return '업글: 공격 +40% · 공속 +8% · 사거리↑ (Lv.1~8) · Lv.8 🔥 초월 (무한) · 판매 불가';
   if(key === 'reformed')  return '토템 · 공격 없음 · 최대 5기 보유 가능';   /* v1.0.2 : 확률 숫자 비노출 */
-  if(key === 'slacker')   return '업글: 공격 +22% (비추 · 팔면 15G) · Lv.8 ✨ 갱생한 홍승호로 진화 (5%) 또는 🔥 초월';
+  if(key === 'slacker')   return '업글: 공격 +22% · 팔면 15G · Lv.8 ✨ 갱생한 홍승호로 진화 5% 1,000G · 실패 시 50% 폭발 소멸 또는 🔥 초월';
   return '업글: 공격 +22% (비추 · 팔면 15G) · Lv.8 🔥 초월';
 }
 /* v1.2.9 : 초월 강화 다음 단계 안내 (전 타워 공용 · 타노스는 쿨감/자폭률) */
@@ -8757,7 +8977,8 @@ function openCodex(){
               '<span>사거리 <b>' + Math.round(st.range) + '</b></span><span>최종 진화 <b>' + Math.round(EVOLVE.director.chance * 100) + '%</b></span>' +
               '<span>3갈래 <b>관통</b></span><span>초월 <b>+25%/회</b></span>';
     } else if(key === 'reformed'){
-      stats = '<span>공격 <b>없음</b></span><span>범위 <b>전 맵</b></span><span>각성 <b>5종 랜덤</b></span>';
+      stats = '<span>공격 <b>없음</b></span><span>범위 <b>전 맵</b></span><span>각성 <b>5종 랜덤</b></span>' +
+              '<span>진화 <b>' + Math.round(EVOLVE.reformed.chance * 100) + '%</b></span><span>실패 시 <b>' + Math.round((EVOLVE.reformed.destroyChance || 0) * 100) + '% 폭발</b></span>';
     } else if(T.snap){
       stats = '<span>쿨 <b>' + T.rate.toFixed(0) + '초</b></span><span>자폭 <b>40→15%</b></span><span>Lv <b>1~8</b></span><span>초월 <b>쿨 -3초·자폭 -1%</b></span>';
     } else if(key === 'goblin'){
@@ -8772,7 +8993,8 @@ function openCodex(){
               '<span>4발째 <b>초대형 포탄</b></span>';
     } else if(key === 'slacker'){
       stats = '<span>공격력 <b>' + Math.round(st.dmg) + '</b></span><span>공속 <b>' + codexRateText(st.rate) + '</b></span>' +
-              '<span>사거리 <b>' + Math.round(st.range) + '</b></span><span>갱생 진화 <b>' + Math.round(EVOLVE.reformed.chance * 100) + '%</b></span>';
+              '<span>사거리 <b>' + Math.round(st.range) + '</b></span><span>갱생 진화 <b>' + Math.round(EVOLVE.reformed.chance * 100) + '%</b></span>' +
+              '<span>진화비 <b>' + fmt(EVOLVE.reformed.cost) + 'G</b></span><span>실패 시 <b>' + Math.round((EVOLVE.reformed.destroyChance || 0) * 100) + '% 폭발</b></span>';
     } else {
       stats = '<span>공격력 <b>' + Math.round(st.dmg) + '</b></span><span>공속 <b>' + codexRateText(st.rate) + '</b></span>' +
               '<span>사거리 <b>' + Math.round(st.range) + '</b></span>';
@@ -9211,7 +9433,7 @@ function openTowerSheet(tw){
           : '<div><span>공격력</span><b>' + Math.round(st.dmg) + '</b></div><div><span>공속</span><b>' + (st.rate >= 2 ? st.rate.toFixed(0) + '초' : (1/st.rate).toFixed(1) + '회/초') + '</b></div><div><span>사거리</span><b>' + Math.round(st.range) + '</b></div>')) +
     '</div>' +
     ((tw.type === 'slacker')
-      ? '<p class="thdesc">기본 홍승호보다 <b style="color:#ffb3c0">초당딜 45% 낮음</b> · 사거리 짧음 · 공속 느림<br>팔면 <b style="color:#ffe28a">15골드</b> 돌려받고 자리를 비울 수 있다 ㅋ<br>Lv.8에서 ✨ 갱생한 홍승호로 진화 (5%)</p>'
+      ? '<p class="thdesc">기본 홍승호보다 <b style="color:#ffb3c0">초당딜 45% 낮음</b> · 사거리 짧음 · 공속 느림<br>팔면 <b style="color:#ffe28a">15골드</b> 돌려받고 자리를 비울 수 있다 ㅋ<br>Lv.8에서 ✨ 갱생한 홍승호로 진화 5% · <b style="color:#ffe28a">1,000골드</b><br>실패 시 50% 폭발 소멸 · 50%는 폐급 Lv.8로 생존 · 골드는 소모</p>'
       : (tw.type === 'soojin'
         ? '<p class="thdesc" style="margin-bottom:8px;color:#d9ccff">100일에 한 번 깨어나는 절대 신 — 세상에 존재하지 않던 초월자.</p>'
         : (tw.type === 'reformed'
@@ -9244,18 +9466,22 @@ function openTowerSheet(tw){
   liveSheet();
 }
 
-/* v1.2.8 : 진화 버튼 블록 — basic Lv.8 → 과장(50%) · manager Lv.8 → 공장장(10%) · v1.0.2 : 폐급 Lv.8 → 갱생한 홍승호(3%) */
+/* v1.2.8 : 진화 버튼 블록 — basic Lv.8 → 과장(50%) · manager Lv.8 → 공장장(10%) · v1.0.2 : 폐급 Lv.8 → 갱생한 홍승호(5% · 1,000G · 실패 시 50% 폭발 소멸) */
 function evoBlockHTML(tw){
   var ev = evolveOptionFor(tw);
   if(!ev) return '';
   /* v1.0.2 : 갱생한 홍승호 최대 5기 보유 제한 — 가득 차면 버튼 비활성화 + '최대 5기 보유 중' */
   var maxed = (ev.to === 'reformed' && (countReformedTowers() >= REFORMED_MAX || remainingReformedKinds().length === 0));
   var dis = maxed || state.gold < ev.cost;
+  var dch = (typeof ev.destroyChance === 'number') ? ev.destroyChance : 1;
+  var failNote = (dch < 1)
+    ? ('실패 시 ' + Math.round(dch * 100) + '% <b style="color:#ff8fa3">폭발 소멸</b> · ' + Math.round((1 - dch) * 100) + '% 생존')
+    : '<b style="color:#ff8fa3">실패 시 소멸</b>';
   return '<button class="btn evo' + (ev.to === 'director' ? ' final' : '') + '" id="btnEvolve"' + (dis ? ' disabled' : '') + '>' +
            '<span>' + ev.label + '</span><em>' + (maxed ? '5종 모두 각성 완료' : (fmt(ev.cost) + '골드')) + '</em></button>' +
          '<div class="evo-note">' + (maxed
            ? '갱생한 홍승호는 최대 5기까지만 보유할 수 있어요'
-           : ('성공 확률 ' + Math.round(ev.chance * 100) + '% · <b style="color:#ff8fa3">실패 시 소멸</b>')) + '</div>';
+           : ('성공 확률 ' + Math.round(ev.chance * 100) + '% · ' + failNote)) + '</div>';
 }
 
 function upgradeBtnState(tw){
@@ -9782,7 +10008,7 @@ function drawRecordCard(d){
   g.fillText('🏰 홍타디 · 홍승호 타워디펜스', W2/2, 98);
   g.fillStyle = '#93a8c7';
   g.font = '600 20px ' + MONO;
-  g.fillText('ver1.1.1', W2/2, 136);
+  g.fillText('ver1.1.2', W2/2, 136);
   var grad = g.createLinearGradient(140, 0, W2-140, 0);
   grad.addColorStop(0, '#eafcff'); grad.addColorStop(0.5, '#7fe6ff'); grad.addColorStop(1, '#f7c948');
   g.fillStyle = grad;
@@ -9870,6 +10096,43 @@ function showModal(html){
 }
 function hideModal(){ modalEl.hidden = true; modalPanel.innerHTML = ''; }
 
+/* 2026-12-29 : 일시정지 → 시작 화면(랭킹 타이틀) 복귀 — 진행 상태는 자동 저장되고 타이틀 '이어하기'로 다시 불러온다 */
+function hasAutoSave(){
+  try{ return (typeof localStorage !== 'undefined') && !!localStorage.getItem(AUTOSAVE_KEY); }catch(e){ return false; }
+}
+function updateTitleContinue(){
+  var b = document.getElementById('btnContinue');
+  if(!b) return;
+  var on = hasAutoSave();
+  if(b.hidden === on) b.hidden = !on;
+}
+function showTitleScreen(){
+  state.paused = false;
+  state.running = false;
+  hideModal();
+  btnPause.textContent = '⏸';
+  bgmStop();
+  sel.tower = null; sel.spot = null;
+  closeSheet(); refreshCardSel();
+  startModal.hidden = false;
+  syncUI(true);
+  syncBestUI();
+  updateTitleContinue();
+  refreshRankBoards();      /* 랭킹 최신으로 갱신 (실패 시 로컬 랭킹) */
+}
+function continueFromTitle(){
+  if(!loadAutoState()){ updateTitleContinue(); toast('이어할 기록이 없어요'); return false; }
+  state.paused = false;
+  hideModal();
+  btnPause.textContent = '⏸';
+  state.effects = []; state.numbers = []; state.projs = []; state.celeb = []; state.bubbles = []; state.sparkN = 0;
+  startModal.hidden = true;
+  bgmStart();
+  syncUI(true);
+  toast('이어서 진행합니다');
+  return true;
+}
+
 function pauseScreen(){
   state.paused = true;
   showModal(
@@ -9877,7 +10140,8 @@ function pauseScreen(){
     '<p class="sub">R' + state.round + ' · W' + waveIdx(state.wave) + '/' + roundMaxWaves(state.round) + ' · 처치 ' + state.kills + ' · 골드 ' + fmt(state.gold) + '골드</p>' +
     '<button class="primary" id="mResume">계속하기</button>' +
     (state.round > 1 ? '<button class="ghost" id="mRetryRound">ROUND ' + state.round + ' 처음부터</button>' : '') +
-    '<button class="ghost" id="mRestart">1라운드 처음부터</button>'
+    '<button class="ghost" id="mRestart">1라운드 처음부터</button>' +
+    '<button class="ghost" id="mTitle">시작 화면으로</button>'
   );
   document.getElementById('mResume').addEventListener('click', function(){
     state.paused = false; hideModal(); btnPause.textContent = '⏸';
@@ -9890,6 +10154,11 @@ function pauseScreen(){
   }
   document.getElementById('mRestart').addEventListener('click', function(){
     hideModal(); restart();
+  });
+  document.getElementById('mTitle').addEventListener('click', function(){
+    /* 진행 상태를 먼저 안전 저장한 뒤 타이틀(랭킹)로 — 게임 루프·BGM 정지, 일시정지 해제 */
+    if(state.running && !state.over && !state.ended && !state.victory) saveAutoState();
+    showTitleScreen();
   });
 }
 var GAMEOVER_LINES = [
@@ -9921,9 +10190,12 @@ function gameOver(){
   var line = pickOverLine();
   var recRes = recordBest();      /* v1.2.8 : 최고 기록 자동 저장 · 신기록 판정 */
   recRes.isNew = isBetterRecord(currentRecord(), state.runStartBest || null);   /* 이번 판 시작 기록 대비 신기록 */
+  /* 2026-12-29 : 게임오버 재도전 — 1라운드 패배는 1라운드, 2라운드는 2라운드, 3라운드 패배는 2라운드부터 */
+  var retryRound = (state.round >= 3) ? (state.round - 1) : state.round;
   showModal(
     '<h1 style="font-size:23px">' + line.t + '</h1>' +
-    '<p class="sub">' + line.s + '<br>ROUND ' + state.round + ' · W' + waveIdx(state.wave) + '에서 무너졌다.</p>' +
+    '<p class="sub">' + line.s + '<br>ROUND ' + state.round + ' · W' + waveIdx(state.wave) + '에서 무너졌다.' +
+      (state.round >= 3 ? '<br>3라운드 패배 — 2라운드부터 다시 도전' : '') + '</p>' +
     '<div class="results">' +
       '<div><span>도달 웨이브</span><b>' + state.wave + '</b></div>' +
       '<div><span>도달</span><b>R' + state.round + ' · W' + waveIdx(state.wave) + '</b></div>' +
@@ -9934,13 +10206,13 @@ function gameOver(){
     '<p style="margin:0 0 10px;padding:8px 12px;border-radius:10px;background:rgba(247,201,72,.14);border:1px solid rgba(247,201,72,.38);color:#ffe590;font-size:12.5px;font-weight:700;">☕ 참고로 3라운드까지 다 깨면 진짜 커피쿠폰 드립니다 ㅋ</p>' +
     '<button class="ghost cardbtn" id="mCardSave">📸 기록 카드 저장</button>' +
     (state.round > 1
-      ? '<button class="primary" id="mRetryRound">ROUND ' + state.round + ' 처음부터</button>' +
-        '<button class="ghost" id="mAgain">1라운드 처음부터</button>'
-      : '<button class="primary" id="mAgain">다시 도전</button>')
+      ? '<button class="primary" id="mRetryRound">' + retryRound + '라운드부터 다시</button>' +
+        '<button class="ghost" id="mAgain">1라운드부터 다시</button>'
+      : '<button class="primary" id="mAgain">1라운드부터 다시</button>')
   );
   document.getElementById('mCardSave').addEventListener('click', function(){ saveRecordCard(recordCardData('over')); });
   if(state.round > 1){
-    var failedRound = state.round;
+    var failedRound = retryRound;   /* 2026-12-29 : 3라운드 패배 → 2라운드 1웨이브부터 */
     document.getElementById('mRetryRound').addEventListener('click', function(){ hideModal(); restartAtRound(failedRound); });
   }
   document.getElementById('mAgain').addEventListener('click', function(){ hideModal(); restart(); });
@@ -10056,7 +10328,7 @@ function restartAtRound(r){
 
 /* ---- v1.3.3 : 자동 저장 & 나갔다 들어와도 일시정지 이어하기 (localStorage) ---- */
 var AUTOSAVE_KEY = 'hongtadi.autosave.v1';
-var AUTOSAVE_BUILD = '20261220-215000';
+var AUTOSAVE_BUILD = '20261229-045500';
 var _saveTimer = 0;
 function clearAutoState(){
   try{ if(typeof localStorage !== 'undefined') localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
@@ -10223,6 +10495,7 @@ function boot(){
   }
   syncUI(true);
   syncBestUI();      /* v1.2.8 : 시작 화면 최고 기록 표시 */
+  updateTitleContinue();   /* 2026-12-29 : 자동 저장이 있으면 타이틀에 이어하기 버튼 표시 */
   var loaderDone = false;
   var finishLoader = function(){ if(!loaderDone){ loaderDone = true; hideBootLoader(); } };
   setTimeout(finishLoader, 2500);
@@ -10234,11 +10507,17 @@ document.getElementById('btnStart').addEventListener('click', function(){
   prewarmWav();      /* 전투 전에 사운드 전부 미리 로드 (iPhone 끊김 방지) */
   bgmStart();
   startModal.hidden = true;
-  state.running = true;
+  restart();         /* 2026-12-29 : 전장 열기 = 새 게임 시작 (자동 저장 삭제 · ROUND 1부터) */
   banner('ROUND 1 · 출근길 S코스');
   setTimeout(function(){ toast('홍승호의 아이스 아메리카노를 사수하라!'); }, 450);
   setTimeout(function(){ toast('빈 칸 + 을 눌러 타워를 세우세요'); }, 2300);
   syncUI(true);
+});
+/* 2026-12-29 : 타이틀 이어하기 — 자동 저장된 진행 상황을 불러와 바로 이어서 진행 */
+document.getElementById('btnContinue').addEventListener('click', function(){
+  audioCtx();
+  prewarmWav();
+  continueFromTitle();
 });
 
 btnNext.classList.add('pulse');
